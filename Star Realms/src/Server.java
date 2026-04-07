@@ -5,6 +5,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import javax.swing.*;
 
 
 public class Server {
@@ -13,6 +14,7 @@ public class Server {
     private static final List<String> takenUsernames = new ArrayList<>();
 
     private static String hostUsername;
+    private static ServerBoardFrame serverBoardFrame;
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -36,26 +38,30 @@ public class Server {
         }
 
         System.out.println("Welcome, " + hostUsername + "! Starting server on port " + port);
-        final String finalHostUsername = hostUsername;
-        Thread hostChatThread = new Thread(() -> {
-            Scanner hostScanner = new Scanner(System.in);
-            while (true) {
-                String input = hostScanner.nextLine().trim();
-                if (!input.isEmpty()) {
-                    String formatted = finalHostUsername + " (host): " + input;
-                    System.out.println("[Chat] " + formatted);
-                    broadcast(new Message(Message.Type.CHAT, formatted), null);
-                }
+        final int finalPort = port;
+        
+        // Show the server GUI
+        SwingUtilities.invokeLater(() -> {
+            serverBoardFrame = new ServerBoardFrame(hostUsername);
+            serverBoardFrame.addChatMessage("[SYSTEM] Server started on port " + finalPort);
+            serverBoardFrame.addChatMessage("[SYSTEM] IP Address: ");
+            try {
+                serverBoardFrame.addChatMessage(java.net.InetAddress.getLocalHost().getHostAddress());
+            } catch (Exception e) {
+                serverBoardFrame.addChatMessage("localhost");
             }
-
+            serverBoardFrame.addChatMessage("[SYSTEM] Waiting for players...");
+            
+            serverBoardFrame.setOnMessageSentListener(message -> {
+                String formatted = hostUsername + " (host): " + message;
+                serverBoardFrame.addChatMessage(formatted);
+                broadcast(new Message(Message.Type.CHAT, formatted), null);
+            });
         });
-        hostChatThread.setDaemon(true);
-        hostChatThread.start();
+        
+        final String finalHostUsername = hostUsername;
 
         try (ServerSocket serverSocket = new ServerSocket(port)) {
-            System.out.println("Server is running. Waiting for players to join");
-            System.out.println("(Your IP address: " + java.net.InetAddress.getLocalHost().getHostAddress() + ")");
-            System.out.println("(Type messages and press Enter to chat)\n");
             while (connectedClients.isEmpty()) {
                 Socket clientSocket = serverSocket.accept();
                 if (!connectedClients.isEmpty()) {
@@ -80,6 +86,14 @@ public class Server {
         takenUsernames.add(username);
         broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has joined the lobby"), newClient);
         System.out.println("[Lobby] " + username + " joined. Players in lobby: " + takenUsernames.size());
+        
+        // Update server GUI
+        if (serverBoardFrame != null) {
+            SwingUtilities.invokeLater(() -> {
+                serverBoardFrame.setOpponentName(username);
+                serverBoardFrame.addChatMessage("[SYSTEM] " + username + " has joined the game");
+            });
+        }
     }
 
     public static synchronized boolean isUsernameTaken(String username) {
@@ -100,6 +114,15 @@ public class Server {
 
     public static synchronized void removeClient(ClientHandler client) {
         connectedClients.remove(client);
+    }
+    
+    public static synchronized void notifyClientDisconnected(String clientUsername) {
+        if (serverBoardFrame != null) {
+            SwingUtilities.invokeLater(() -> {
+                serverBoardFrame.addChatMessage("[SYSTEM] " + clientUsername + " has disconnected");
+                serverBoardFrame.setOpponentName("Waiting for opponent...");
+            });
+        }
     }
 
     static class ClientHandler implements Runnable {
@@ -155,8 +178,7 @@ public class Server {
             } catch (Exception e) {
                 if (username != null) {
                     System.out.println("[Lobby] " + username + " disconnected.");
-                    Server.removeClient(this);
-                    Server.broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has left the lobby."), null);
+                    Server.removeClient(this);                    Server.notifyClientDisconnected(username);                    Server.broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has left the lobby."), null);
                 }
             } finally {
                 try { socket.close(); } catch (Exception ignored) {}
