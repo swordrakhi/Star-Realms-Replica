@@ -178,7 +178,9 @@ public class Server {
             } catch (Exception e) {
                 if (username != null) {
                     System.out.println("[Lobby] " + username + " disconnected.");
-                    Server.removeClient(this);                    Server.notifyClientDisconnected(username);                    Server.broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has left the lobby."), null);
+                    Server.removeClient(this);
+                    Server.notifyClientDisconnected(username);
+                    Server.broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has left the lobby."), null);
                 }
             } finally {
                 try { socket.close(); } catch (Exception ignored) {}
