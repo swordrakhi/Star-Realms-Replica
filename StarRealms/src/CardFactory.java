@@ -17,7 +17,7 @@ public class CardFactory {
         Ship explorer = new Ship("Explorer", 2, Faction.TRADE_FEDERATION, 1, 1,
                 "Mid-tier Trade Federation ship", "public/Star Realms Cards/Explorer/explorer.png");
         explorer.addAbility(new Ability(AbilityEffect.TRADE, 2, "Trade bonus"));
-        explorer.addAbility(new Ability(AbilityEffect.DAMAGE, 1, "", Faction.TRADE_FEDERATION, "Ally bonus damage"));
+        explorer.addAbility(new Ability(AbilityEffect.DAMAGE, 1, Faction.TRADE_FEDERATION, "Ally bonus damage"));
         explorer.addTrait("Corvette");
         return explorer;
     }

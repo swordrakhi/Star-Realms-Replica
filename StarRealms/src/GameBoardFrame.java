@@ -14,13 +14,18 @@ public class GameBoardFrame extends JFrame {
     private JButton sendButton;
     private JButton playAllButton;
     private String username;
+    private String opponentName;
     private Consumer<String> onMessageSentListener;
     private List<String> chatMessages = new ArrayList<>();
-    private JLabel scoreLabel;
-    private JLabel opponentScoreLabel;
+    private JLabel playerAuthorityLabel;
+    private JLabel opponentAuthorityLabel;
+    private JLabel opponentNameLabel;
+    private int playerAuthority = 50;
+    private int opponentAuthority = 50;
 
     public GameBoardFrame(String username) {
         this.username = username;
+        this.opponentName = "Opponent";
         setTitle("Star Realms - " + username);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1600, 1000);
@@ -37,24 +42,17 @@ public class GameBoardFrame extends JFrame {
         mainPanel.setBackground(new Color(10, 10, 20));
         mainPanel.setLayout(new BorderLayout());
 
-        JPanel centerPanel = new JPanel(new BorderLayout());
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
         centerPanel.setOpaque(false);
-
-        // TOP: Opponent's cards
-        JPanel opponentPanel = createOpponentPanel();
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel opponentPanel = createOpponentAreaPanel();
         centerPanel.add(opponentPanel, BorderLayout.NORTH);
-
-        // MIDDLE: Score and game info
-        JPanel scorePanel = createScorePanel();
-        centerPanel.add(scorePanel, BorderLayout.CENTER);
-
-        // BOTTOM: Player's hand
-        JPanel playerPanel = createPlayerPanel();
+        JPanel tradePanel = createTradePanel();
+        centerPanel.add(tradePanel, BorderLayout.CENTER);
+        JPanel playerPanel = createPlayerAreaPanel();
         centerPanel.add(playerPanel, BorderLayout.SOUTH);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
-
-        // RIGHT: Chat and player info
         JPanel rightPanel = createRightPanel();
         mainPanel.add(rightPanel, BorderLayout.EAST);
 
@@ -63,7 +61,7 @@ public class GameBoardFrame extends JFrame {
     }
 
     private void paintStarfield(Graphics g) {
-        Random rand = new Random(42); // Fixed seed for consistent stars
+        Random rand = new Random(42);
         int width = getWidth();
         int height = getHeight();
 
@@ -76,19 +74,60 @@ public class GameBoardFrame extends JFrame {
         }
     }
 
-    private JPanel createOpponentPanel() {
-        JPanel panel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-            }
-        };
+    private JPanel createOpponentAreaPanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 5));
         panel.setOpaque(false);
-        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        panel.setPreferredSize(new Dimension(0, 200));
+        panel.setBorder(BorderFactory.createLineBorder(new Color(220, 50, 50), 2));
+        panel.setBackground(new Color(30, 10, 10, 150));
+        panel.setPreferredSize(new Dimension(0, 130));
+        JPanel opponentInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
+        opponentInfoPanel.setOpaque(false);
 
-        // Load opponent's cards
-        String[] shipFiles = {
+        opponentNameLabel = new JLabel(opponentName);
+        opponentNameLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        opponentNameLabel.setForeground(new Color(220, 50, 50));
+        opponentInfoPanel.add(opponentNameLabel);
+
+        JLabel authorityLabelText = new JLabel("Authority:");
+        authorityLabelText.setFont(new Font("Arial", Font.PLAIN, 14));
+        authorityLabelText.setForeground(Color.WHITE);
+        opponentInfoPanel.add(authorityLabelText);
+
+        opponentAuthorityLabel = new JLabel(String.valueOf(opponentAuthority));
+        opponentAuthorityLabel.setFont(new Font("Arial", Font.BOLD, 28));
+        opponentAuthorityLabel.setForeground(new Color(220, 50, 50));
+        opponentInfoPanel.add(opponentAuthorityLabel);
+
+        panel.add(opponentInfoPanel, BorderLayout.WEST);
+        JPanel opponentCardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+        opponentCardsPanel.setOpaque(false);
+
+        String[] opponentShips = {
+                "public/Star Realms Cards/Ships/2026-03-23-09-12-0001.png",
+                "public/Star Realms Cards/Ships/2026-03-23-09-12-0002.png",
+                "public/Star Realms Cards/Ships/2026-03-23-09-12-0003.png"
+        };
+
+        for (String cardPath : opponentShips) {
+            JLabel cardLabel = createCardImageLabel(cardPath, 60, 100);
+            opponentCardsPanel.add(cardLabel);
+        }
+
+        panel.add(opponentCardsPanel, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel createTradePanel() {
+        JPanel tradePanel = new JPanel(new BorderLayout(10, 10));
+        tradePanel.setOpaque(false);
+        JLabel tradeTitle = new JLabel("Trade Row");
+        tradeTitle.setFont(new Font("Arial", Font.BOLD, 16));
+        tradeTitle.setForeground(Color.WHITE);
+        tradePanel.add(tradeTitle, BorderLayout.NORTH);
+        JPanel tradingRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        tradingRowPanel.setOpaque(false);
+
+        String[] tradeCards = {
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0001.png",
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0002.png",
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0003.png",
@@ -96,99 +135,96 @@ public class GameBoardFrame extends JFrame {
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0005.png"
         };
 
-        for (String cardPath : shipFiles) {
-            JLabel cardLabel = createCardImageLabel(cardPath, 80, 130);
-            panel.add(cardLabel);
+        for (String cardPath : tradeCards) {
+            JLabel cardLabel = createCardImageLabel(cardPath, 70, 120);
+            cardLabel.setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
+            tradingRowPanel.add(cardLabel);
         }
 
-        return panel;
+        tradePanel.add(tradingRowPanel, BorderLayout.CENTER);
+        JPanel decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 50, 10));
+        decksPanel.setOpaque(false);
+        JPanel explorerDeckPanel = createDeckDisplay("Explorer Deck", new Color(100, 150, 200), 10);
+        decksPanel.add(explorerDeckPanel);
+        JPanel playdecksPanel = new JPanel(new GridLayout(1, 2, 30, 0));
+        playdecksPanel.setOpaque(false);
+
+        JPanel playerDeckPanel = createDeckDisplay("Your Deck", new Color(100, 200, 100), 45);
+        playdecksPanel.add(playerDeckPanel);
+
+        JPanel opponentDeckPanel = createDeckDisplay("Opponent Deck", new Color(220, 100, 100), 45);
+        playdecksPanel.add(opponentDeckPanel);
+
+        decksPanel.add(playdecksPanel);
+
+        tradePanel.add(decksPanel, BorderLayout.SOUTH);
+        return tradePanel;
     }
 
-    private JPanel createScorePanel() {
-        JPanel panel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-            }
-        };
+    private JPanel createDeckDisplay(String title, Color color, int cardCount) {
+        JPanel deckPanel = new JPanel(new BorderLayout(5, 5));
+        deckPanel.setOpaque(false);
+        deckPanel.setBorder(BorderFactory.createLineBorder(color, 2));
+        deckPanel.setPreferredSize(new Dimension(120, 80));
+
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        titleLabel.setForeground(color);
+        titleLabel.setHorizontalAlignment(JLabel.CENTER);
+        deckPanel.add(titleLabel, BorderLayout.NORTH);
+
+        JLabel countLabel = new JLabel(String.valueOf(cardCount) + " cards");
+        countLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        countLabel.setForeground(color);
+        countLabel.setHorizontalAlignment(JLabel.CENTER);
+        deckPanel.add(countLabel, BorderLayout.CENTER);
+
+        return deckPanel;
+    }
+
+    private JPanel createPlayerAreaPanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 5));
         panel.setOpaque(false);
-        panel.setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-
-        // Player score (Yellow circle)
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.insets = new Insets(10, 50, 10, 50);
-        JPanel yellowScore = createScoreCircle(new Color(255, 200, 0), "0");
-        panel.add(yellowScore, gbc);
-
-        // Opponent score (Red circle)
-        gbc.gridx = 1;
-        opponentScoreLabel = createScoreLabel("0");
-        JPanel redScore = createScoreCircle(new Color(220, 50, 50), "0");
-        panel.add(redScore, gbc);
-
-        return panel;
-    }
-
-    private JPanel createScoreCircle(Color color, String score) {
-        JPanel circle = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(color);
-                g2.fillOval(0, 0, getWidth(), getHeight());
-                g2.setColor(Color.BLACK);
-                g2.setStroke(new BasicStroke(3));
-                g2.drawOval(0, 0, getWidth() - 1, getHeight() - 1);
-            }
-        };
-        circle.setOpaque(false);
-        circle.setPreferredSize(new Dimension(100, 100));
-        circle.setLayout(new GridBagLayout());
-
-        JLabel scoreJLabel = new JLabel(score);
-        scoreJLabel.setFont(new Font("Arial", Font.BOLD, 40));
-        scoreJLabel.setForeground(Color.WHITE);
-        circle.add(scoreJLabel);
-
-        return circle;
-    }
-
-    private JLabel createScoreLabel(String score) {
-        JLabel label = new JLabel(score);
-        label.setFont(new Font("Arial", Font.BOLD, 40));
-        label.setForeground(Color.WHITE);
-        return label;
-    }
-
-    private JPanel createPlayerPanel() {
-        JPanel panel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-            }
-        };
-        panel.setOpaque(false);
-        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        panel.setPreferredSize(new Dimension(0, 180));
+        panel.setBorder(BorderFactory.createLineBorder(new Color(100, 255, 100), 2));
+        panel.setBackground(new Color(10, 30, 10, 150));
+        panel.setPreferredSize(new Dimension(0, 130));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel playerInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
+        playerInfoPanel.setOpaque(false);
 
-        // Load player's cards (displayed in hand at bottom)
+        JLabel playerNameLabel = new JLabel(username + " (You)");
+        playerNameLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        playerNameLabel.setForeground(new Color(100, 255, 100));
+        playerInfoPanel.add(playerNameLabel);
+
+        JLabel authorityLabelText = new JLabel("Authority:");
+        authorityLabelText.setFont(new Font("Arial", Font.PLAIN, 14));
+        authorityLabelText.setForeground(Color.WHITE);
+        playerInfoPanel.add(authorityLabelText);
+
+        playerAuthorityLabel = new JLabel(String.valueOf(playerAuthority));
+        playerAuthorityLabel.setFont(new Font("Arial", Font.BOLD, 28));
+        playerAuthorityLabel.setForeground(new Color(100, 255, 100));
+        playerInfoPanel.add(playerAuthorityLabel);
+
+        panel.add(playerInfoPanel, BorderLayout.WEST);
+        JPanel playerCardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+        playerCardsPanel.setOpaque(false);
+
         String[] playerCardFiles = {
-                "public/Star Realms Cards/Scout/2026-03-19-09-46-0002.png",
-                "public/Star Realms Cards/Viper/2026-03-19-09-46-0003.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0010.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0015.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0020.png"
+                "public/Star Realms Cards/Scout/scout.png",
+                "public/Star Realms Cards/Viper/viper.png",
+                "public/Star Realms Cards/Ships/ships.png",
+                "public/Star Realms Cards/Ships/ships.png",
+                "public/Star Realms Cards/Ships/ships.png"
         };
 
         for (String cardPath : playerCardFiles) {
-            JLabel cardLabel = createCardImageLabel(cardPath, 70, 120);
-            panel.add(cardLabel);
+            JLabel cardLabel = createCardImageLabel(cardPath, 60, 100);
+            playerCardsPanel.add(cardLabel);
         }
+
+        panel.add(playerCardsPanel, BorderLayout.CENTER);
 
         return panel;
     }
@@ -198,8 +234,6 @@ public class GameBoardFrame extends JFrame {
         rightPanel.setOpaque(false);
         rightPanel.setPreferredSize(new Dimension(250, 0));
         rightPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Player info
         JPanel infoPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -213,20 +247,13 @@ public class GameBoardFrame extends JFrame {
         infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
         infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JLabel aiLabel = new JLabel("Easy AI");
+        JLabel aiLabel = new JLabel(username + " (You)");
         aiLabel.setFont(new Font("Arial", Font.BOLD, 18));
         aiLabel.setForeground(new Color(100, 255, 100));
         infoPanel.add(aiLabel);
 
-        scoreLabel = new JLabel("50");
-        scoreLabel.setFont(new Font("Arial", Font.BOLD, 32));
-        scoreLabel.setForeground(new Color(100, 255, 100));
-        infoPanel.add(Box.createVerticalStrut(10));
-        infoPanel.add(scoreLabel);
+        infoPanel.add(Box.createVerticalStrut(20));
 
-        infoPanel.add(Box.createVerticalGlue());
-
-        // Play All button
         playAllButton = new JButton("PLAY ALL");
         playAllButton.setFont(new Font("Arial", Font.BOLD, 14));
         playAllButton.setBackground(new Color(70, 70, 90));
@@ -236,8 +263,6 @@ public class GameBoardFrame extends JFrame {
         infoPanel.add(playAllButton);
 
         rightPanel.add(infoPanel, BorderLayout.NORTH);
-
-        // Chat panel
         JPanel chatPanel = createChatPanel();
         rightPanel.add(chatPanel, BorderLayout.CENTER);
 
@@ -356,5 +381,32 @@ public class GameBoardFrame extends JFrame {
     public void showDisconnectedMessage() {
         addChatMessage("\n[SYSTEM] Disconnected from server");
         disableInput();
+    }
+
+    public void setPlayerAuthority(int authority) {
+        this.playerAuthority = Math.max(0, authority);
+        playerAuthorityLabel.setText(String.valueOf(playerAuthority));
+        playerAuthorityLabel.repaint();
+    }
+    public void setOpponentAuthority(int authority) {
+        this.opponentAuthority = Math.max(0, authority);
+        opponentAuthorityLabel.setText(String.valueOf(opponentAuthority));
+        opponentAuthorityLabel.repaint();
+    }
+    public void setOpponentName(String name) {
+        this.opponentName = name;
+        if (opponentNameLabel != null) {
+            opponentNameLabel.setText(name);
+            opponentNameLabel.repaint();
+        }
+    }
+    public int getPlayerAuthority() {
+        return playerAuthority;
+    }
+    public int getOpponentAuthority() {
+        return opponentAuthority;
+    }
+    public String getOpponentName() {
+        return opponentName;
     }
 }

@@ -33,14 +33,12 @@ public class Server {
         int port = 5000;
         try {
             port = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             System.out.println("Invalid port. Using default: 5000");
         }
 
         System.out.println("Welcome, " + hostUsername + "! Starting server on port " + port);
         final int finalPort = port;
-        
-        // Show the server GUI
         SwingUtilities.invokeLater(() -> {
             serverBoardFrame = new ServerBoardFrame(hostUsername);
             serverBoardFrame.addChatMessage("[SYSTEM] Server started on port " + finalPort);
