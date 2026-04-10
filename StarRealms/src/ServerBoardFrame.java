@@ -40,22 +40,14 @@ public class ServerBoardFrame extends JFrame {
 
         JPanel centerPanel = new JPanel(new BorderLayout());
         centerPanel.setOpaque(false);
-
-        // TOP: Opponent's cards
         JPanel opponentPanel = createOpponentPanel();
         centerPanel.add(opponentPanel, BorderLayout.NORTH);
-
-        // MIDDLE: Score and game info
         JPanel scorePanel = createScorePanel();
         centerPanel.add(scorePanel, BorderLayout.CENTER);
-
-        // BOTTOM: Host's hand
         JPanel hostPanel = createPlayerPanel();
         centerPanel.add(hostPanel, BorderLayout.SOUTH);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
-
-        // RIGHT: Chat and host info
         JPanel rightPanel = createRightPanel();
         mainPanel.add(rightPanel, BorderLayout.EAST);
 
@@ -64,7 +56,7 @@ public class ServerBoardFrame extends JFrame {
     }
 
     private void paintStarfield(Graphics g) {
-        Random rand = new Random(42); // Fixed seed for consistent stars
+        Random rand = new Random(42);
         int width = getWidth();
         int height = getHeight();
 
@@ -88,19 +80,13 @@ public class ServerBoardFrame extends JFrame {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setPreferredSize(new Dimension(0, 200));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Opponent name
         opponentNameLabel = new JLabel("Waiting for opponent...");
         opponentNameLabel.setFont(new Font("Arial", Font.BOLD, 16));
         opponentNameLabel.setForeground(Color.WHITE);
         opponentNameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(opponentNameLabel);
-
-        // Cards panel
         JPanel cardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         cardsPanel.setOpaque(false);
-
-        // Load opponent's cards
         String[] shipFiles = {
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0001.png",
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0002.png",
@@ -128,15 +114,11 @@ public class ServerBoardFrame extends JFrame {
         panel.setOpaque(false);
         panel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-
-        // Host score (Yellow circle)
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.insets = new Insets(10, 50, 10, 50);
         JPanel yellowScore = createScoreCircle(new Color(255, 200, 0), "0");
         panel.add(yellowScore, gbc);
-
-        // Opponent score (Red circle)
         gbc.gridx = 1;
         JPanel redScore = createScoreCircle(new Color(220, 50, 50), "0");
         panel.add(redScore, gbc);
@@ -181,12 +163,10 @@ public class ServerBoardFrame extends JFrame {
         panel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 10));
         panel.setPreferredSize(new Dimension(0, 180));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Load host's cards (displayed in hand at bottom)
         String[] hostCardFiles = {
-                "public/Star Realms Cards/Scout/2026-03-19-09-46-0002.png",
-                "public/Star Realms Cards/Viper/2026-03-19-09-46-0003.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0010.png",
+                "public/Star Realms Cards/Scout/scout.png",
+                "public/Star Realms Cards/Viper/viper.png",
+                "public/Star Realms Cards/Ships/explorer.png",
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0015.png",
                 "public/Star Realms Cards/Ships/2026-03-23-09-12-0020.png"
         };
@@ -204,8 +184,6 @@ public class ServerBoardFrame extends JFrame {
         rightPanel.setOpaque(false);
         rightPanel.setPreferredSize(new Dimension(250, 0));
         rightPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Host info
         JPanel infoPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -231,8 +209,6 @@ public class ServerBoardFrame extends JFrame {
         infoPanel.add(scoreLabel);
 
         infoPanel.add(Box.createVerticalGlue());
-
-        // Play All button
         playAllButton = new JButton("PLAY ALL");
         playAllButton.setFont(new Font("Arial", Font.BOLD, 14));
         playAllButton.setBackground(new Color(70, 70, 90));
@@ -242,8 +218,6 @@ public class ServerBoardFrame extends JFrame {
         infoPanel.add(playAllButton);
 
         rightPanel.add(infoPanel, BorderLayout.NORTH);
-
-        // Chat panel
         JPanel chatPanel = createChatPanel();
         rightPanel.add(chatPanel, BorderLayout.CENTER);
 
