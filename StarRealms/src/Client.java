@@ -131,6 +131,30 @@ public class Client {
                             gameBoardFrame.addChatMessage(message.getContent())
                     );
                     break;
+                case GAME_START:
+                    SwingUtilities.invokeLater(() -> {
+                        gameBoardFrame.addChatMessage("[SYSTEM] Game has started!");
+                    });
+                    break;
+                case GAME_STATE_UPDATE:
+                    if (message.getGameState() != null) {
+                        SwingUtilities.invokeLater(() -> {
+                            gameBoardFrame.updateGameState(message.getGameState());
+                            String playerName = message.getGameState().getPlayer1Name().equals(username) ? 
+                                    message.getGameState().getPlayer1Name() : message.getGameState().getPlayer2Name();
+                            String opponentName = message.getGameState().getPlayer1Name().equals(username) ? 
+                                    message.getGameState().getPlayer2Name() : message.getGameState().getPlayer1Name();
+                            gameBoardFrame.setOpponentName(opponentName);
+                            gameBoardFrame.displayPlayerHand(message.getGameState().getPlayerHand(playerName));
+                        });
+                    }
+                    break;
+                case TURN_END:
+                case PLAYER_ACTION:
+                    SwingUtilities.invokeLater(() ->
+                            gameBoardFrame.addChatMessage("[GAME] " + message.getContent())
+                    );
+                    break;
                 default:
                     SwingUtilities.invokeLater(() ->
                             gameBoardFrame.addChatMessage("[SERVER] " + message.getContent())

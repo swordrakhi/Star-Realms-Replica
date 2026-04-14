@@ -20,12 +20,20 @@ public class ServerBoardFrame extends JFrame {
     private JLabel hostAuthorityLabel;
     private JLabel opponentAuthorityLabel;
     private JLabel opponentNameLabel;
+    private JLabel activePlayerLabel;
     private int hostAuthority = 50;
     private int opponentAuthority = 50;
+    private GameState gameState;
+    private JPanel tradeRowPanel;
+    private JPanel hostHandPanel;
+    private JPanel decksPanel;
+    private JLabel hostDeckCountLabel;
+    private JLabel opponentDeckCountLabel;
+    private JLabel explorerCountLabel;
 
     public ServerBoardFrame(String hostUsername) {
         this.hostUsername = hostUsername;
-        setTitle("Star Realms - " + hostUsername + " (Host)");
+        setTitle("SR- " + hostUsername + " (Host)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1600, 1000);
         setLocationRelativeTo(null);
@@ -86,6 +94,10 @@ public class ServerBoardFrame extends JFrame {
         opponentNameLabel.setFont(new Font("Arial", Font.BOLD, 20));
         opponentNameLabel.setForeground(new Color(220, 50, 50));
         opponentInfoPanel.add(opponentNameLabel);
+        activePlayerLabel = new JLabel("");
+        activePlayerLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+        activePlayerLabel.setForeground(new Color(255, 200, 0));
+        opponentInfoPanel.add(activePlayerLabel);
 
         JLabel authorityLabelText = new JLabel("Authority:");
         authorityLabelText.setFont(new Font("Arial", Font.PLAIN, 14));
@@ -100,15 +112,9 @@ public class ServerBoardFrame extends JFrame {
         panel.add(opponentInfoPanel, BorderLayout.WEST);
         JPanel opponentCardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         opponentCardsPanel.setOpaque(false);
-
-        String[] opponentShips = {
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0001.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0002.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0003.png"
-        };
-
-        for (String cardPath : opponentShips) {
-            JLabel cardLabel = createCardImageLabel(cardPath, 60, 100);
+        String backImagePath = "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png";
+        for (int i = 0; i < 5; i++) {
+            JLabel cardLabel = createCardImageLabel(backImagePath, 60, 100);
             opponentCardsPanel.add(cardLabel);
         }
 
@@ -123,35 +129,40 @@ public class ServerBoardFrame extends JFrame {
         tradeTitle.setFont(new Font("Arial", Font.BOLD, 16));
         tradeTitle.setForeground(Color.WHITE);
         tradePanel.add(tradeTitle, BorderLayout.NORTH);
-        JPanel tradingRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        tradingRowPanel.setOpaque(false);
+        tradeRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        tradeRowPanel.setOpaque(false);
 
-        String[] tradeCards = {
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0001.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0002.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0003.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0004.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0005.png"
+        String[] defaultTradeCards = {
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0001.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0002.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0003.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0004.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0005.png"
         };
 
-        for (String cardPath : tradeCards) {
+        for (String cardPath : defaultTradeCards) {
             JLabel cardLabel = createCardImageLabel(cardPath, 70, 120);
             cardLabel.setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
-            tradingRowPanel.add(cardLabel);
+            tradeRowPanel.add(cardLabel);
         }
 
-        tradePanel.add(tradingRowPanel, BorderLayout.CENTER);
-        JPanel decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 50, 10));
+        tradePanel.add(tradeRowPanel, BorderLayout.CENTER);
+        decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 50, 10));
         decksPanel.setOpaque(false);
-        JPanel explorerDeckPanel = createDeckDisplay("Explorer Deck", new Color(100, 150, 200), 10);
+
+        JPanel explorerDeckPanel = createDeckDisplay("Explorer Deck", new Color(100, 150, 200),
+                "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png");
         decksPanel.add(explorerDeckPanel);
+
         JPanel playdecksPanel = new JPanel(new GridLayout(1, 2, 30, 0));
         playdecksPanel.setOpaque(false);
 
-        JPanel hostDeckPanel = createDeckDisplay("Your Deck", new Color(100, 200, 255), 45);
+        JPanel hostDeckPanel = createDeckDisplay("Your Deck", new Color(100, 200, 255),
+                "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png");
         playdecksPanel.add(hostDeckPanel);
 
-        JPanel opponentDeckPanel = createDeckDisplay("Opponent Deck", new Color(220, 100, 100), 45);
+        JPanel opponentDeckPanel = createDeckDisplay("Opponent Deck", new Color(220, 100, 100),
+                "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png");
         playdecksPanel.add(opponentDeckPanel);
 
         decksPanel.add(playdecksPanel);
@@ -160,7 +171,7 @@ public class ServerBoardFrame extends JFrame {
         return tradePanel;
     }
 
-    private JPanel createDeckDisplay(String title, Color color, int cardCount) {
+    private JPanel createDeckDisplay(String title, Color color, String backImagePath) {
         JPanel deckPanel = new JPanel(new BorderLayout(5, 5));
         deckPanel.setOpaque(false);
         deckPanel.setBorder(BorderFactory.createLineBorder(color, 2));
@@ -171,11 +182,20 @@ public class ServerBoardFrame extends JFrame {
         titleLabel.setForeground(color);
         titleLabel.setHorizontalAlignment(JLabel.CENTER);
         deckPanel.add(titleLabel, BorderLayout.NORTH);
-
-        JLabel countLabel = new JLabel(String.valueOf(cardCount) + " cards");
+        JLabel cardBackLabel = createCardImageLabel(backImagePath, 40, 60);
+        deckPanel.add(cardBackLabel, BorderLayout.WEST);
+        JLabel countLabel = new JLabel("0 cards");
         countLabel.setFont(new Font("Arial", Font.BOLD, 16));
         countLabel.setForeground(color);
         countLabel.setHorizontalAlignment(JLabel.CENTER);
+        if (title.contains("Your Deck")) {
+            hostDeckCountLabel = countLabel;
+        } else if (title.contains("Opponent Deck")) {
+            opponentDeckCountLabel = countLabel;
+        } else if (title.contains("Explorer")) {
+            explorerCountLabel = countLabel;
+        }
+
         deckPanel.add(countLabel, BorderLayout.CENTER);
 
         return deckPanel;
@@ -207,23 +227,23 @@ public class ServerBoardFrame extends JFrame {
         hostInfoPanel.add(hostAuthorityLabel);
 
         panel.add(hostInfoPanel, BorderLayout.WEST);
-        JPanel hostCardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
-        hostCardsPanel.setOpaque(false);
+        hostHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+        hostHandPanel.setOpaque(false);
 
         String[] hostCardFiles = {
-                "public/Star Realms Cards/Scout/scout.png",
-                "public/Star Realms Cards/Viper/viper.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0015.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0020.png",
-                "public/Star Realms Cards/Ships/2026-03-23-09-12-0025.png"
+                "StarRealms/public/SRCards/Scout/scout.png",
+                "StarRealms/public/SRCards/Viper/viper.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0015.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0020.png",
+                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0025.png"
         };
 
         for (String cardPath : hostCardFiles) {
             JLabel cardLabel = createCardImageLabel(cardPath, 60, 100);
-            hostCardsPanel.add(cardLabel);
+            hostHandPanel.add(cardLabel);
         }
 
-        panel.add(hostCardsPanel, BorderLayout.CENTER);
+        panel.add(hostHandPanel, BorderLayout.CENTER);
 
         return panel;
     }
@@ -403,6 +423,75 @@ public class ServerBoardFrame extends JFrame {
     }
     public int getOpponentAuthority() {
         return opponentAuthority;
+    }
+
+
+    public void updateGameState(GameState newGameState) {
+        this.gameState = newGameState;
+        updateTradeRow();
+        updateDeckCounts();
+        updateActivePlayerIndicator();
+    }
+
+    private void updateTradeRow() {
+        if (gameState == null || tradeRowPanel == null) return;
+
+        tradeRowPanel.removeAll();
+        for (Card card : gameState.getTradeRow()) {
+            JLabel cardLabel = createCardImageLabel(card.getImagePath(), 70, 120);
+            cardLabel.setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
+            tradeRowPanel.add(cardLabel);
+        }
+        tradeRowPanel.revalidate();
+        tradeRowPanel.repaint();
+    }
+
+    private void updateDeckCounts() {
+        if (gameState == null) return;
+
+        if (hostDeckCountLabel != null) {
+            int hostDeckCount = gameState.getPlayerDeckCount(hostUsername);
+            hostDeckCountLabel.setText(hostDeckCount + " cards");
+            hostDeckCountLabel.repaint();
+        }
+
+        if (opponentDeckCountLabel != null) {
+            String opponentName = gameState.getPlayer1Name().equals(hostUsername) ?
+                    gameState.getPlayer2Name() : gameState.getPlayer1Name();
+            int opponentDeckCount = gameState.getPlayerDeckCount(opponentName);
+            opponentDeckCountLabel.setText(opponentDeckCount + " cards");
+            opponentDeckCountLabel.repaint();
+        }
+
+        if (explorerCountLabel != null) {
+            explorerCountLabel.setText("∞ cards");
+            explorerCountLabel.repaint();
+        }
+    }
+
+    private void updateActivePlayerIndicator() {
+        if (gameState == null || activePlayerLabel == null) return;
+
+        String activePlayer = gameState.getActivePlayer();
+        if (activePlayer.equals(opponentName)) {
+            activePlayerLabel.setText("(ACTIVE)");
+            activePlayerLabel.setForeground(new Color(255, 200, 0));
+        } else {
+            activePlayerLabel.setText("");
+        }
+        activePlayerLabel.repaint();
+    }
+
+    public void displayHostHand(List<Card> hand) {
+        if (hostHandPanel == null) return;
+
+        hostHandPanel.removeAll();
+        for (Card card : hand) {
+            JLabel cardLabel = createCardImageLabel(card.getImagePath(), 60, 100);
+            hostHandPanel.add(cardLabel);
+        }
+        hostHandPanel.revalidate();
+        hostHandPanel.repaint();
     }
 
     public void showDisconnectedMessage() {

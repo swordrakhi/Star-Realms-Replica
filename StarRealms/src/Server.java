@@ -15,6 +15,8 @@ public class Server {
 
     private static String hostUsername;
     private static ServerBoardFrame serverBoardFrame;
+    private static GameState gameState;
+    private static boolean gameStarted = false;
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -84,12 +86,38 @@ public class Server {
         takenUsernames.add(username);
         broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has joined the lobby"), newClient);
         System.out.println("[Lobby] " + username + " joined. Players in lobby: " + takenUsernames.size());
-        
-        // Update server GUI
         if (serverBoardFrame != null) {
             SwingUtilities.invokeLater(() -> {
                 serverBoardFrame.setOpponentName(username);
                 serverBoardFrame.addChatMessage("[SYSTEM] " + username + " has joined the game");
+            });
+        }
+        if (connectedClients.size() == 2 && !gameStarted) {
+            startGame();
+        }
+    }
+    
+    private static synchronized void startGame() {
+        if (gameStarted || connectedClients.size() != 2) return;
+        
+        gameStarted = true;
+        gameState = new GameState();
+        String player2Name = takenUsernames.stream().filter(u -> !u.equals(hostUsername)).findFirst().orElse("Player 2");
+        gameState.initializeGame(hostUsername, player2Name);
+        
+        System.out.println("[Game] Starting Star Realms game between " + hostUsername + " and " + player2Name);
+        broadcast(new Message(Message.Type.GAME_START, "Game starting!"), null);
+        new Thread(() -> {
+            try {
+                Thread.sleep(500);
+                broadcast(new Message(Message.Type.GAME_STATE_UPDATE, "Initial state", gameState), null);
+            } catch (InterruptedException ignored) {}
+        }).start();
+        
+        if (serverBoardFrame != null) {
+            SwingUtilities.invokeLater(() -> {
+                serverBoardFrame.addChatMessage("[SYSTEM] Game has started! " + hostUsername + " goes first.");
+                serverBoardFrame.updateGameState(gameState);
             });
         }
     }
@@ -165,10 +193,18 @@ public class Server {
 
                     while (true) {
                         Message msg = (Message) inputStream.readObject();
-                        if (msg.getType() == Message.Type.CHAT) {
-                            String formatted = username + ": " + msg.getContent();
-                            System.out.println("[Chat] " + formatted);
-                            Server.broadcast(new Message(Message.Type.CHAT, formatted), null);
+                        switch (msg.getType()) {
+                            case CHAT:
+                                String formatted = username + ": " + msg.getContent();
+                                System.out.println("[Chat] " + formatted);
+                                Server.broadcast(new Message(Message.Type.CHAT, formatted), null);
+                                break;
+                            case PLAYER_ACTION:
+                            case TURN_END:
+                                Server.broadcast(msg, this);
+                                break;
+                            default:
+                                break;
                         }
                     }
                 }
