@@ -23,6 +23,8 @@ public class ServerBoardFrame extends JFrame {
     private JLabel activePlayerLabel;
     private int hostAuthority = 50;
     private int opponentAuthority = 50;
+
+    // Game state components
     private GameState gameState;
     private JPanel tradeRowPanel;
     private JPanel hostHandPanel;
@@ -94,6 +96,8 @@ public class ServerBoardFrame extends JFrame {
         opponentNameLabel.setFont(new Font("Arial", Font.BOLD, 20));
         opponentNameLabel.setForeground(new Color(220, 50, 50));
         opponentInfoPanel.add(opponentNameLabel);
+
+        // Active player indicator
         activePlayerLabel = new JLabel("");
         activePlayerLabel.setFont(new Font("Arial", Font.PLAIN, 12));
         activePlayerLabel.setForeground(new Color(255, 200, 0));
@@ -112,6 +116,8 @@ public class ServerBoardFrame extends JFrame {
         panel.add(opponentInfoPanel, BorderLayout.WEST);
         JPanel opponentCardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         opponentCardsPanel.setOpaque(false);
+
+        // Show hidden cards (back of card) for opponent
         String backImagePath = "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png";
         for (int i = 0; i < 5; i++) {
             JLabel cardLabel = createCardImageLabel(backImagePath, 60, 100);
@@ -129,6 +135,8 @@ public class ServerBoardFrame extends JFrame {
         tradeTitle.setFont(new Font("Arial", Font.BOLD, 16));
         tradeTitle.setForeground(Color.WHITE);
         tradePanel.add(tradeTitle, BorderLayout.NORTH);
+
+        // Trade row display with cards
         tradeRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         tradeRowPanel.setOpaque(false);
 
@@ -151,7 +159,7 @@ public class ServerBoardFrame extends JFrame {
         decksPanel.setOpaque(false);
 
         JPanel explorerDeckPanel = createDeckDisplay("Explorer Deck", new Color(100, 150, 200),
-                "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png");
+                "StarRealms/public/SRCards/Explorer/explorer.png");
         decksPanel.add(explorerDeckPanel);
 
         JPanel playdecksPanel = new JPanel(new GridLayout(1, 2, 30, 0));
@@ -182,12 +190,18 @@ public class ServerBoardFrame extends JFrame {
         titleLabel.setForeground(color);
         titleLabel.setHorizontalAlignment(JLabel.CENTER);
         deckPanel.add(titleLabel, BorderLayout.NORTH);
+
+        // Create a small card back display
         JLabel cardBackLabel = createCardImageLabel(backImagePath, 40, 60);
         deckPanel.add(cardBackLabel, BorderLayout.WEST);
+
+        // Card count label
         JLabel countLabel = new JLabel("0 cards");
         countLabel.setFont(new Font("Arial", Font.BOLD, 16));
         countLabel.setForeground(color);
         countLabel.setHorizontalAlignment(JLabel.CENTER);
+
+        // Store reference for updates
         if (title.contains("Your Deck")) {
             hostDeckCountLabel = countLabel;
         } else if (title.contains("Opponent Deck")) {
