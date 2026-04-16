@@ -88,7 +88,6 @@ public class GameState implements Serializable {
     }
 
     private String[] getAvailableShipPaths() {
-        // Dynamically scan the Ships directory
         List<String> paths = new ArrayList<>();
         File shipsDir = new File("StarRealms/public/SRCards/Ships");
         if (shipsDir.exists() && shipsDir.isDirectory()) {
@@ -97,7 +96,6 @@ public class GameState implements Serializable {
                 for (File f : files) paths.add(f.getPath());
             }
         }
-        // Fallback
         if (paths.isEmpty()) {
             for (int i = 1; i <= 10; i++)
                 paths.add(String.format("StarRealms/public/SRCards/Ships/2026-03-23-09-12-%04d.png", i));

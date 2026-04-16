@@ -139,13 +139,13 @@ public class Client {
                 case GAME_STATE_UPDATE:
                     GameState state = message.getGameState();
                     if (state != null) {
-                        // Set opponent name once (safe to call repeatedly, it's idempotent)
+
                         String opponent = state.getPlayer1Name().equals(username)
                                 ? state.getPlayer2Name()
                                 : state.getPlayer1Name();
                         SwingUtilities.invokeLater(() -> {
                             gameBoardFrame.setOpponentName(opponent);
-                            gameBoardFrame.updateGameState(state); // handles trade row + hand + decks
+                            gameBoardFrame.updateGameState(state);
                         });
                     }
                     break;
