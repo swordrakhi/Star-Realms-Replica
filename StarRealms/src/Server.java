@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
@@ -19,6 +20,7 @@ public class Server {
     private static boolean gameStarted = false;
 
     public static void main(String[] args) {
+        System.out.println(new File(".").getAbsolutePath());
         Scanner scanner = new Scanner(System.in);
         System.out.println("Star Realms - Host Setup");
         System.out.print("Enter your username: ");
@@ -92,13 +94,13 @@ public class Server {
                 serverBoardFrame.addChatMessage("[SYSTEM] " + username + " has joined the game");
             });
         }
-        if (connectedClients.size() == 2 && !gameStarted) {
+        if (connectedClients.size() == 1 && !gameStarted) {
             startGame();
         }
     }
     
     private static synchronized void startGame() {
-        if (gameStarted || connectedClients.size() != 2) return;
+        if (gameStarted || connectedClients.size() != 1) return;
         
         gameStarted = true;
         gameState = new GameState();

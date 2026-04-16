@@ -84,7 +84,54 @@ public class GameBoardFrame extends JFrame {
             g.fillOval(x, y, 2, 2);
         }
     }
+    /**
+     * Scans StarRealms/public/SRCards/Ships/ for all PNG files,
+     * shuffles them, and returns the first `count` paths.
+     * Falls back to the numbered filenames if the directory can't be read.
+     */
+    private List<String> getRandomTradeRowCards(int count) {
+        List<String> allCards = new ArrayList<>();
 
+        File shipsDir = new File("StarRealms/public/SRCards/Ships");
+        if (shipsDir.exists() && shipsDir.isDirectory()) {
+            File[] files = shipsDir.listFiles(
+                    (dir, name) -> name.toLowerCase().endsWith(".png")
+            );
+            if (files != null) {
+                for (File f : files) {
+                    allCards.add(f.getPath());
+                }
+            }
+        }
+
+        // Fallback: use the known filenames if directory scan fails
+        if (allCards.isEmpty()) {
+            for (int i = 1; i <= 10; i++) {
+                allCards.add(String.format(
+                        "StarRealms/public/SRCards/Ships/2026-03-23-09-12-%04d.png", i));
+            }
+        }
+
+        java.util.Collections.shuffle(allCards, new Random());
+        return allCards.subList(0, Math.min(count, allCards.size()));
+    }
+
+    /**
+     * Builds a starting deck of 8 Scouts + 2 Vipers, shuffles it,
+     * and returns the first 5 as the opening hand.
+     */
+    private List<String> getRandomStartingHand() {
+        List<String> deck = new ArrayList<>();
+
+        String scoutPath = "StarRealms/public/SRCards/Scout/scout.png";
+        String viperPath = "StarRealms/public/SRCards/Viper/viper.png";
+
+        for (int i = 0; i < 8; i++) deck.add(scoutPath);
+        for (int i = 0; i < 2; i++) deck.add(viperPath);
+
+        java.util.Collections.shuffle(deck, new Random());
+        return deck.subList(0, 5);   // draw 5
+    }
     private JPanel createOpponentAreaPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 5));
         panel.setOpaque(false);
@@ -138,37 +185,24 @@ public class GameBoardFrame extends JFrame {
         tradeTitle.setForeground(Color.WHITE);
         tradePanel.add(tradeTitle, BorderLayout.NORTH);
 
-        // Trade row + explorer side by side
-        JPanel tradeRowAndExplorerPanel = new JPanel(new BorderLayout(10, 0));
-        tradeRowAndExplorerPanel.setOpaque(false);
-
+        // Trade row display with cards
         tradeRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         tradeRowPanel.setOpaque(false);
 
-        // Show blank placeholders until GameState arrives
-        for (int i = 0; i < 5; i++) {
-            JLabel placeholder = new JLabel("...");
-            placeholder.setPreferredSize(new Dimension(70, 120));
-            placeholder.setHorizontalAlignment(JLabel.CENTER);
-            placeholder.setForeground(new Color(100, 100, 120));
-            placeholder.setBackground(new Color(40, 40, 55));
-            placeholder.setOpaque(true);
-            placeholder.setBorder(BorderFactory.createLineBorder(new Color(80, 80, 100), 1));
-            tradeRowPanel.add(placeholder);
+        List<String> tradeRowCards = getRandomTradeRowCards(5);
+        for (String cardPath : tradeRowCards) {
+            JLabel cardLabel = createCardImageLabel(cardPath, 70, 120);
+            cardLabel.setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
+            tradeRowPanel.add(cardLabel);
         }
 
-        tradeRowAndExplorerPanel.add(tradeRowPanel, BorderLayout.CENTER);
-
-        // Explorer deck displayed right next to trade row
-        JPanel explorerDeckPanel = createDeckDisplay("Explorer", new Color(100, 150, 200),
-                "StarRealms/public/SRCards/Explorer/explorer.png");
-        explorerDeckPanel.setPreferredSize(new Dimension(130, 0));
-        tradeRowAndExplorerPanel.add(explorerDeckPanel, BorderLayout.EAST);
-
-        tradePanel.add(tradeRowAndExplorerPanel, BorderLayout.CENTER);
-
+        tradePanel.add(tradeRowPanel, BorderLayout.CENTER);
         decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 50, 10));
         decksPanel.setOpaque(false);
+
+        JPanel explorerDeckPanel = createDeckDisplay("Explorer Deck", new Color(100, 150, 200),
+                "StarRealms/public/SRCards/Explorer/explorer.png");
+        decksPanel.add(explorerDeckPanel);
 
         JPanel playdecksPanel = new JPanel(new GridLayout(1, 2, 30, 0));
         playdecksPanel.setOpaque(false);
@@ -214,7 +248,7 @@ public class GameBoardFrame extends JFrame {
             playerDeckCountLabel = countLabel;
         } else if (title.contains("Opponent Deck")) {
             opponentDeckCountLabel = countLabel;
-        } else if (title.startsWith("Explorer")) {
+        } else if (title.contains("Explorer")) {
             explorerCountLabel = countLabel;
         }
 
@@ -253,16 +287,10 @@ public class GameBoardFrame extends JFrame {
         playerHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         playerHandPanel.setOpaque(false);
 
-        // Show blank placeholders until GameState delivers the real hand
-        for (int i = 0; i < 5; i++) {
-            JLabel placeholder = new JLabel("...");
-            placeholder.setPreferredSize(new Dimension(60, 100));
-            placeholder.setHorizontalAlignment(JLabel.CENTER);
-            placeholder.setForeground(new Color(100, 100, 120));
-            placeholder.setBackground(new Color(40, 40, 55));
-            placeholder.setOpaque(true);
-            placeholder.setBorder(BorderFactory.createLineBorder(new Color(80, 80, 100), 1));
-            playerHandPanel.add(placeholder);
+        List<String> startingHand = getRandomStartingHand();
+        for (String cardPath : startingHand) {
+            JLabel cardLabel = createCardImageLabel(cardPath, 60, 100);
+            playerHandPanel.add(cardLabel);
         }
 
         panel.add(playerHandPanel, BorderLayout.CENTER);
@@ -447,6 +475,7 @@ public class GameBoardFrame extends JFrame {
         updateTradeRow();
         updateDeckCounts();
         updateActivePlayerIndicator();
+        displayPlayerHand(newGameState.getPlayerHand(username)); // ADD THIS LINE
     }
 
     private void updateTradeRow() {

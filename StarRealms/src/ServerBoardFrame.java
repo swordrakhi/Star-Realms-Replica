@@ -127,7 +127,49 @@ public class ServerBoardFrame extends JFrame {
         panel.add(opponentCardsPanel, BorderLayout.CENTER);
         return panel;
     }
+    private List<String> getRandomTradeRowCards(int count) {
+        List<String> allCards = new ArrayList<>();
 
+        File shipsDir = new File("StarRealms/public/SRCards/Ships");
+        if (shipsDir.exists() && shipsDir.isDirectory()) {
+            File[] files = shipsDir.listFiles(
+                    (dir, name) -> name.toLowerCase().endsWith(".png")
+            );
+            if (files != null) {
+                for (File f : files) {
+                    allCards.add(f.getPath());
+                }
+            }
+        }
+
+        // Fallback: use the known filenames if directory scan fails
+        if (allCards.isEmpty()) {
+            for (int i = 1; i <= 10; i++) {
+                allCards.add(String.format(
+                        "StarRealms/public/SRCards/Ships/2026-03-23-09-12-%04d.png", i));
+            }
+        }
+
+        java.util.Collections.shuffle(allCards, new Random());
+        return allCards.subList(0, Math.min(count, allCards.size()));
+    }
+
+    /**
+     * Builds a starting deck of 8 Scouts + 2 Vipers, shuffles it,
+     * and returns the first 5 as the opening hand.
+     */
+    private List<String> getRandomStartingHand() {
+        List<String> deck = new ArrayList<>();
+
+        String scoutPath = "StarRealms/public/SRCards/Scout/scout.png";
+        String viperPath = "StarRealms/public/SRCards/Viper/viper.png";
+
+        for (int i = 0; i < 8; i++) deck.add(scoutPath);
+        for (int i = 0; i < 2; i++) deck.add(viperPath);
+
+        java.util.Collections.shuffle(deck, new Random());
+        return deck.subList(0, 5);   // draw 5
+    }
     private JPanel createTradePanel() {
         JPanel tradePanel = new JPanel(new BorderLayout(10, 10));
         tradePanel.setOpaque(false);
@@ -140,19 +182,6 @@ public class ServerBoardFrame extends JFrame {
         tradeRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         tradeRowPanel.setOpaque(false);
 
-        String[] defaultTradeCards = {
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0001.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0002.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0003.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0004.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0005.png"
-        };
-
-        for (String cardPath : defaultTradeCards) {
-            JLabel cardLabel = createCardImageLabel(cardPath, 70, 120);
-            cardLabel.setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
-            tradeRowPanel.add(cardLabel);
-        }
 
         tradePanel.add(tradeRowPanel, BorderLayout.CENTER);
         decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 50, 10));
@@ -244,18 +273,6 @@ public class ServerBoardFrame extends JFrame {
         hostHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         hostHandPanel.setOpaque(false);
 
-        String[] hostCardFiles = {
-                "StarRealms/public/SRCards/Scout/scout.png",
-                "StarRealms/public/SRCards/Viper/viper.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0015.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0020.png",
-                "StarRealms/public/SRCards/Ships/2026-03-23-09-12-0025.png"
-        };
-
-        for (String cardPath : hostCardFiles) {
-            JLabel cardLabel = createCardImageLabel(cardPath, 60, 100);
-            hostHandPanel.add(cardLabel);
-        }
 
         panel.add(hostHandPanel, BorderLayout.CENTER);
 
@@ -445,6 +462,7 @@ public class ServerBoardFrame extends JFrame {
         updateTradeRow();
         updateDeckCounts();
         updateActivePlayerIndicator();
+        displayHostHand(newGameState.getPlayerHand(hostUsername)); // ADD THIS LINE
     }
 
     private void updateTradeRow() {

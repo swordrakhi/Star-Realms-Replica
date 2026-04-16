@@ -137,15 +137,15 @@ public class Client {
                     });
                     break;
                 case GAME_STATE_UPDATE:
-                    if (message.getGameState() != null) {
+                    GameState state = message.getGameState();
+                    if (state != null) {
+                        // Set opponent name once (safe to call repeatedly, it's idempotent)
+                        String opponent = state.getPlayer1Name().equals(username)
+                                ? state.getPlayer2Name()
+                                : state.getPlayer1Name();
                         SwingUtilities.invokeLater(() -> {
-                            gameBoardFrame.updateGameState(message.getGameState());
-                            String playerName = message.getGameState().getPlayer1Name().equals(username) ? 
-                                    message.getGameState().getPlayer1Name() : message.getGameState().getPlayer2Name();
-                            String opponentName = message.getGameState().getPlayer1Name().equals(username) ? 
-                                    message.getGameState().getPlayer2Name() : message.getGameState().getPlayer1Name();
-                            gameBoardFrame.setOpponentName(opponentName);
-                            gameBoardFrame.displayPlayerHand(message.getGameState().getPlayerHand(playerName));
+                            gameBoardFrame.setOpponentName(opponent);
+                            gameBoardFrame.updateGameState(state); // handles trade row + hand + decks
                         });
                     }
                     break;
