@@ -119,6 +119,7 @@ public class Server {
         if (serverBoardFrame != null) {
             SwingUtilities.invokeLater(() -> {
                 serverBoardFrame.addChatMessage("[SYSTEM] Game has started! " + hostUsername + " goes first.");
+                //broadcast(new Message(Message.Type.GAME_START, "[SYSTEM] Game has started! " + hostUsername + " goes first.", gameState),null);
                 serverBoardFrame.updateGameState(gameState);
             });
         }

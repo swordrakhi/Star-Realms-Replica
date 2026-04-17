@@ -33,7 +33,8 @@ public class ServerBoardFrame extends JFrame {
 
     public ServerBoardFrame(String hostUsername) {
         this.hostUsername = hostUsername;
-        setTitle("SR- " + hostUsername + " (Host)");
+        //setTitle("SR- " + hostUsername + " (Host)");
+        setTitle("Server");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1600, 1000);
         setLocationRelativeTo(null);
@@ -447,11 +448,11 @@ public class ServerBoardFrame extends JFrame {
         updateDeckCounts();
         updateActivePlayerIndicator();
         displayHostHand(newGameState.getPlayerHand(hostUsername));
+        System.out.println(gameState.getActivePlayer());
     }
 
     private void updateTradeRow() {
         if (gameState == null || tradeRowPanel == null) return;
-
         tradeRowPanel.removeAll();
         for (Card card : gameState.getTradeRow()) {
             JLabel cardLabel = createCardImageLabel(card.getImagePath(), 70, 120);

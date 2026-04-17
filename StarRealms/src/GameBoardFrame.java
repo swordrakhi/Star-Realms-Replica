@@ -35,7 +35,8 @@ public class GameBoardFrame extends JFrame {
     public GameBoardFrame(String username) {
         this.username = username;
         this.opponentName = "Opponent";
-        setTitle("SR- " + username);
+        //setTitle("SR- " + username);
+        setTitle("Client");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1600, 1000);
         setLocationRelativeTo(null);
@@ -303,12 +304,14 @@ public class GameBoardFrame extends JFrame {
         playAllButton.setForeground(Color.WHITE);
         playAllButton.setBorder(new LineBorder(Color.GRAY, 2));
         playAllButton.setPreferredSize(new Dimension(150, 50));
-        infoPanel.add(playAllButton);
+        if (gameState == null || gameState.getActivePlayer().equals(gameState.getPlayer2Name())) {
+            infoPanel.add(playAllButton);
+        }
 
         rightPanel.add(infoPanel, BorderLayout.NORTH);
         JPanel chatPanel = createChatPanel();
         rightPanel.add(chatPanel, BorderLayout.CENTER);
-
+        repaint();
         return rightPanel;
     }
 

@@ -9,7 +9,8 @@ public enum AbilityEffect implements Serializable {
     DISCARD("Discard", "Discard cards"),
     ALLY("Ally", "Bonus when cards of same faction are played"),
     DESTROY_BASE("Destroy Base", "Reduce opponent's bases"),
-    TRANSFER("Transfer", "Transfer cards between zones");
+    TRANSFER("Transfer", "Transfer cards between zones"),
+    PlACE_TOP("Place", "Place next ship you purchase at the top of deck");
 
     private final String displayName;
     private final String description;
