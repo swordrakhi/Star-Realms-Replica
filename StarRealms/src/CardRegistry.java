@@ -36,6 +36,8 @@ public class CardRegistry {
     private static void registerCardClassifications() {
         CardClassifier.registerCard("Blob Destroyer", Card.CardType.SHIP);
         CardClassifier.registerCard("Central Office", Card.CardType.BASE);
+        CardClassifier.registerCard("Port of Call", Card.CardType.OUTPOST);
+
         // TODO: Add card classifications here
         // Format: CardClassifier.registerCard("Card Name", Card.CardType.TYPE);
         //
@@ -91,6 +93,7 @@ public class CardRegistry {
         // Format: CardCostMapper.registerCost("Card Name", cost);
         CardCostMapper.registerCost("Central Office", 7);
         CardCostMapper.registerCost("Blob Destroyer", 6);
+        CardCostMapper.registerCost("Port of Call", 6);
         // Add all your cards here
     }
     /**

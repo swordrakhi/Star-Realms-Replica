@@ -160,7 +160,7 @@ public class CardAbilityMapper implements Serializable {
         Set<String> result = new java.util.HashSet<>();
         for (Map.Entry<String, List<Ability>> entry : cardAbilities.entrySet()) {
             for (Ability ability : entry.getValue()) {
-                if (ability.getEffect() == effect) {
+                if (ability.getEffect() == effect || ability.hasEffect(effect)) {
                     result.add(entry.getKey());
                     break;
                 }
@@ -180,6 +180,163 @@ public class CardAbilityMapper implements Serializable {
         for (Map.Entry<String, List<Ability>> entry : cardAbilities.entrySet()) {
             for (Ability ability : entry.getValue()) {
                 if (faction != null && ability.getFaction() == faction) {
+                    result.add(entry.getKey());
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    // ===== NEW METHODS FOR ENHANCED ABILITY SYSTEM =====
+
+    /**
+     * Gets all cards that have scrap abilities.
+     *
+     * @return A set of card names that have scrap abilities
+     */
+    public static Set<String> getCardsByAbilityType(AbilityType type) {
+        Set<String> result = new java.util.HashSet<>();
+        for (Map.Entry<String, List<Ability>> entry : cardAbilities.entrySet()) {
+            for (Ability ability : entry.getValue()) {
+                if (ability.getAbilityType() == type) {
+                    result.add(entry.getKey());
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Gets all cards that have scrap abilities.
+     * Convenience method for getCardsByAbilityType(AbilityType.SCRAP)
+     *
+     * @return A set of card names with scrap abilities
+     */
+    public static Set<String> getScrapCards() {
+        return getCardsByAbilityType(AbilityType.SCRAP);
+    }
+
+    /**
+     * Gets all cards that have ally bonus abilities.
+     * Convenience method for getCardsByAbilityType(AbilityType.ALLY)
+     *
+     * @return A set of card names with ally bonus abilities
+     */
+    public static Set<String> getAllyCards() {
+        return getCardsByAbilityType(AbilityType.ALLY);
+    }
+
+    /**
+     * Checks if a specific card has a scrap ability.
+     *
+     * @param cardName The name of the card
+     * @return true if the card has a scrap ability, false otherwise
+     */
+    public static boolean hasScrapAbility(String cardName) {
+        List<Ability> abilities = getAbilities(cardName);
+        return abilities.stream().anyMatch(Ability::isScrapAbility);
+    }
+
+    /**
+     * Checks if a specific card has an ally bonus ability.
+     *
+     * @param cardName The name of the card
+     * @return true if the card has an ally bonus, false otherwise
+     */
+    public static boolean hasAllyAbility(String cardName) {
+        List<Ability> abilities = getAbilities(cardName);
+        return abilities.stream().anyMatch(Ability::isAllyAbility);
+    }
+
+    /**
+     * Gets all scrap abilities for a specific card.
+     *
+     * @param cardName The name of the card
+     * @return A list of scrap abilities for this card
+     */
+    public static List<Ability> getScrapAbilities(String cardName) {
+        List<Ability> result = new ArrayList<>();
+        List<Ability> allAbilities = getAbilities(cardName);
+        for (Ability ability : allAbilities) {
+            if (ability.isScrapAbility()) {
+                result.add(ability);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Gets all ally bonus abilities for a specific card.
+     *
+     * @param cardName The name of the card
+     * @return A list of ally abilities for this card
+     */
+    public static List<Ability> getAllyAbilities(String cardName) {
+        List<Ability> result = new ArrayList<>();
+        List<Ability> allAbilities = getAbilities(cardName);
+        for (Ability ability : allAbilities) {
+            if (ability.isAllyAbility()) {
+                result.add(ability);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Gets all main abilities for a specific card (non-scrap, non-ally).
+     *
+     * @param cardName The name of the card
+     * @return A list of main abilities for this card
+     */
+    public static List<Ability> getMainAbilities(String cardName) {
+        List<Ability> result = new ArrayList<>();
+        List<Ability> allAbilities = getAbilities(cardName);
+        for (Ability ability : allAbilities) {
+            if (ability.isMainAbility()) {
+                result.add(ability);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Gets all cards that have complex abilities (multiple effects per ability).
+     *
+     * @return A set of card names with complex abilities
+     */
+    public static Set<String> getComplexAbilityCards() {
+        Set<String> result = new java.util.HashSet<>();
+        for (Map.Entry<String, List<Ability>> entry : cardAbilities.entrySet()) {
+            for (Ability ability : entry.getValue()) {
+                if (ability.isComplex()) {
+                    result.add(entry.getKey());
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Gets all cards that have a specific effect within any of their abilities.
+     * More thorough than getCardsByAbilityEffect - checks all effects in complex abilities too.
+     *
+     * @param effect The AbilityEffect to search for
+     * @return A set of card names that have this effect
+     */
+    public static Set<String> getCardsByEffect(AbilityEffect effect) {
+        Set<String> result = new java.util.HashSet<>();
+        for (Map.Entry<String, List<Ability>> entry : cardAbilities.entrySet()) {
+            for (Ability ability : entry.getValue()) {
+                // Check primary effect (backward compatibility)
+                if (ability.getEffect() == effect) {
+                    result.add(entry.getKey());
+                    break;
+                }
+                // Check all effects in complex abilities
+                if (ability.hasEffect(effect)) {
                     result.add(entry.getKey());
                     break;
                 }
