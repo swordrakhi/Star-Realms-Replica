@@ -1,50 +1,49 @@
 import java.io.Serializable;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Classifies cards as SHIP or BASE based on card name mappings.
- * This system allows for centralized management of card types.
- * Populate this with card names and their corresponding types.
  */
 public class CardClassifier implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private static final Map<String, Card.CardType> cardClassifications = new HashMap<>();
+    // A simple helper class to store both the type and faction together
+    private static class CardData implements Serializable {
+        Card.CardType type;
+        Faction faction;
+
+        CardData(Card.CardType type, Faction faction) {
+            this.type = type;
+            this.faction = faction;
+        }
+    }
+
+    // The Map now stores CardData objects instead of raw ArrayLists
+    private static final Map<String, CardData> cardClassifications = new HashMap<>();
 
     static {
         // Initialize with default classifications
-        // Add your card classifications here
-        // Format: cardClassifications.put("Card Name", Card.CardType.SHIP or Card.CardType.BASE);
+        // Example: registerCard("Scout", Card.CardType.SHIP, "Star Alliance");
     }
 
     /**
-     * Registers a card name with its type classification.
-     *
-     * @param cardName The name of the card
-     * @param type The Card.CardType (SHIP, BASE, etc.)
+     * Registers a card name with its type classification and faction.
      */
-    public static void registerCard(String cardName, Card.CardType type) {
-        cardClassifications.put(cardName, type);
+    public static void registerCard(String cardName, Card.CardType type, Faction faction) {
+        cardClassifications.put(cardName, new CardData(type, faction));
     }
 
     /**
      * Gets the classification for a card by name.
-     * If the card is not registered, defaults to SHIP.
-     *
-     * @param cardName The name of the card
-     * @return The Card.CardType for this card
+     * Defaults to SHIP if not found.
      */
     public static Card.CardType getCardType(String cardName) {
-        return cardClassifications.getOrDefault(cardName, Card.CardType.SHIP);
+        CardData data = cardClassifications.get(cardName);
+        return (data != null) ? data.type : Card.CardType.SHIP;
     }
 
     /**
      * Checks if a card is classified as a SHIP.
-     *
-     * @param cardName The name of the card
-     * @return true if the card is a SHIP, false otherwise
      */
     public static boolean isShip(String cardName) {
         return getCardType(cardName) == Card.CardType.SHIP;
@@ -52,9 +51,6 @@ public class CardClassifier implements Serializable {
 
     /**
      * Checks if a card is classified as a BASE.
-     *
-     * @param cardName The name of the card
-     * @return true if the card is a BASE, false otherwise
      */
     public static boolean isBase(String cardName) {
         return getCardType(cardName) == Card.CardType.BASE;
@@ -62,9 +58,6 @@ public class CardClassifier implements Serializable {
 
     /**
      * Checks if a card name has been registered.
-     *
-     * @param cardName The name of the card
-     * @return true if the card is registered, false otherwise
      */
     public static boolean isCardRegistered(String cardName) {
         return cardClassifications.containsKey(cardName);
@@ -72,17 +65,13 @@ public class CardClassifier implements Serializable {
 
     /**
      * Gets all registered card names.
-     *
-     * @return A set of all registered card names
      */
     public static Set<String> getRegisteredCards() {
-        return new java.util.HashSet<>(cardClassifications.keySet());
+        return new HashSet<>(cardClassifications.keySet());
     }
 
     /**
      * Gets the total number of registered cards.
-     *
-     * @return The count of registered cards
      */
     public static int getRegisteredCardCount() {
         return cardClassifications.size();
@@ -90,7 +79,6 @@ public class CardClassifier implements Serializable {
 
     /**
      * Clears all card classifications.
-     * Use with caution - this removes all mappings.
      */
     public static void clearAllClassifications() {
         cardClassifications.clear();
@@ -98,14 +86,12 @@ public class CardClassifier implements Serializable {
 
     /**
      * Gets all cards classified as a specific type.
-     *
-     * @param type The Card.CardType to filter by
-     * @return A set of card names of the specified type
      */
     public static Set<String> getCardsByType(Card.CardType type) {
-        Set<String> result = new java.util.HashSet<>();
-        for (Map.Entry<String, Card.CardType> entry : cardClassifications.entrySet()) {
-            if (entry.getValue() == type) {
+        Set<String> result = new HashSet<>();
+        // Now iterating over Map.Entry<String, CardData> works perfectly
+        for (Map.Entry<String, CardData> entry : cardClassifications.entrySet()) {
+            if (entry.getValue().type == type) {
                 result.add(entry.getKey());
             }
         }

@@ -34,9 +34,13 @@ public class CardRegistry {
      * CardClassifier.registerCard("Trading Post", Card.CardType.BASE);
      */
     private static void registerCardClassifications() {
-        CardClassifier.registerCard("Blob Destroyer", Card.CardType.SHIP);
-        CardClassifier.registerCard("Central Office", Card.CardType.BASE);
-        CardClassifier.registerCard("Port of Call", Card.CardType.OUTPOST);
+        CardClassifier.registerCard("Port of Call", Card.CardType.OUTPOST, Faction.TRADE_FEDERATION);
+        CardClassifier.registerCard("Central Office", Card.CardType.BASE, Faction.TRADE_FEDERATION);
+        CardClassifier.registerCard("Blob Destroyer", Card.CardType.SHIP, Faction.BLOB);
+        CardClassifier.registerCard("Batllecruiser", Card.CardType.SHIP,Faction.STAR_EMPIRE);
+        CardClassifier.registerCard("Brain World", Card.CardType.OUTPOST,Faction.MACHINE);
+        CardClassifier.registerCard("Recycling Station", Card.CardType.OUTPOST, Faction.STAR_EMPIRE);
+        CardClassifier.registerCard("Blob World", Card.CardType.BASE,Faction.BLOB);
 
         // TODO: Add card classifications here
         // Format: CardClassifier.registerCard("Card Name", Card.CardType.TYPE);
@@ -57,43 +61,68 @@ public class CardRegistry {
      * CardAbilityMapper.addAbility("Corvette", new Ability(AbilityEffect.TRADE, 1, "Trade value"));
      */
     private static void registerCardAbilities() {
-        // Blob Destroyer - 6 attack with ally scrap/destroy base
-        CardAbilityMapper.addAbility("Blob Destroyer",
-                new Ability(AbilityEffect.DAMAGE, 6, "Direct attack"));
-        CardAbilityMapper.addAbility("Blob Destroyer",
-                new Ability(AbilityEffect.SCRAP, 1, Faction.BLOB, "Ally: Scrap card"));
-        CardAbilityMapper.addAbility("Blob Destroyer",
-                new Ability(AbilityEffect.DESTROY_BASE, 1, Faction.BLOB, "Ally: Destroy base"));
-        CardAbilityMapper.addAbility("Central Office",
-                new Ability(AbilityEffect.AUTHORITY, 6, "Base Health"));
-        // In registerCardAbilities()
-// Main ability: 2 trade
-        CardAbilityMapper.addAbility("Central Office",
-                new Ability(AbilityEffect.TRADE, 2, "Trade value"));
 
-// Special ability: Put next ship on top of deck
-// (Using TRANSFER to represent moving cards between zones)
-        CardAbilityMapper.addAbility("Central Office",
-                new Ability(AbilityEffect.TRANSFER, 1, "Put next ship on top of deck"));
+        // Port of Call
+        CardAbilityMapper.addAbility("Port of Call", new Ability(AbilityEffect.TRADE, 3, "Trade value"));
+        Ability scrap = new Ability(AbilityType.SCRAP, "Scrap: Draw + Destroy base");
+        scrap.addEffect(AbilityEffect.DRAW, 1);
+        scrap.addEffect(AbilityEffect.DESTROY_BASE);
+        CardAbilityMapper.addAbility("Port of Call", scrap);
+        CardAbilityMapper.addAbility("Port of Call",new Ability(AbilityEffect.HEALTH,6,"Base health"));
 
-// Ally ability: Draw a card
-        CardAbilityMapper.addAbility("Central Office",
-                new Ability(AbilityEffect.DRAW, 1, Faction.TRADE_FEDERATION, "Ally: Draw a card"));
-        // TODO: Add card abilities here
-        // Format: CardAbilityMapper.addAbility("Card Name", new Ability(...));
-        //
-        // Example abilities:
-        // CardAbilityMapper.addAbility("Corvette", new Ability(AbilityEffect.DAMAGE, 2, "Basic attack"));
-        // CardAbilityMapper.addAbility("Corvette", new Ability(AbilityEffect.TRADE, 1, "Trade value"));
-        // CardAbilityMapper.addAbility("Trading Post", new Ability(AbilityEffect.AUTHORITY, 3, "Defense"));
-        // CardAbilityMapper.addAbility("Trading Post", new Ability(AbilityEffect.TRADE, 2, "Extra trade"));
+        // Central Office
+        CardAbilityMapper.addAbility("Central Office",  new Ability(AbilityEffect.TRADE, 2, "Trade value"));
+        CardAbilityMapper.addAbility("Central Office",  new Ability(AbilityEffect.PlACE_TOP, "Place next ship you purchase at the top of deck"));
+        Ability ally = new Ability(AbilityEffect.ALLY, "Ally: Draw a card");
+        ally.addEffect(AbilityEffect.DRAW,1);
+        CardAbilityMapper.addAbility("Central Office", ally);
+        CardAbilityMapper.addAbility("Central Office",new Ability(AbilityEffect.HEALTH,6,"Base health"));
+
+
+        // Blob Destroyer
+        CardAbilityMapper.addAbility("Blob Destroyer", new Ability(AbilityEffect.DAMAGE,6,"Attack"));
+        ally = new Ability(AbilityEffect.ALLY, "Ally: Destroy base + scrap trade row");
+        ally.addEffect(AbilityEffect.DESTROY_BASE);
+        ally.addEffect(AbilityEffect.SCRAP_T);
+        CardAbilityMapper.addAbility("Blob Destroyer", ally);
+
+        // Battlecruiser
+        CardAbilityMapper.addAbility("Battlecruiser", new Ability(AbilityEffect.DAMAGE,5,"Attack"));
+        CardAbilityMapper.addAbility("Battlecruiser", new Ability(AbilityEffect.DRAW,1,"Draw card"));
+        ally = new Ability(AbilityEffect.ALLY, "Ally: Opponent discards");
+        ally.addEffect(AbilityEffect.DISCARD_OPP,1);
+        CardAbilityMapper.addAbility("Battlecruiser", ally);
+        scrap = new Ability(AbilityType.SCRAP, "Scrap: Draw + Destroy base");
+        scrap.addEffect(AbilityEffect.DRAW, 1);
+        scrap.addEffect(AbilityEffect.DESTROY_BASE);
+        CardAbilityMapper.addAbility("Battlecruiser",scrap);
+
+        // Brain World
+        CardAbilityMapper.addAbility("Brain World", new Ability(AbilityEffect.SCRAP,2,"Scrap 2 cards from your deck"));
+        CardAbilityMapper.addAbility("Brain World", new Ability(AbilityEffect.DRAW,2,"Draw 2 cards"));
+        CardAbilityMapper.addAbility("Brain World",new Ability(AbilityEffect.HEALTH,6,"Base health"));
+
+        // Recycling Station
+        CardAbilityMapper.addAbility("Recycling Station", new Ability(AbilityEffect.TRADE,1,"Trade value"));
+        CardAbilityMapper.addAbility("Recycling Station", new Ability(AbilityEffect.DISCARD, 2,"Discard"));
+        CardAbilityMapper.addAbility("Recycling Station", new Ability(AbilityEffect.DRAW,2,"Draw 2 cards"));
+        CardAbilityMapper.addAbility("Recycling Station",new Ability(AbilityEffect.HEALTH,4,"Base health"));
+
+        // Blob Destroyer
+        CardAbilityMapper.addAbility("Blob Destroyer", new Ability(AbilityEffect.DAMAGE,5,"Attack"));
+        CardAbilityMapper.addAbility("Blob Destroyer",new Ability(AbilityEffect.HEALTH,7,"Base health"));
+
     }
     private static void registerCardCosts() {
         // TODO: Add card costs here
         // Format: CardCostMapper.registerCost("Card Name", cost);
+        CardCostMapper.registerCost("Port of Call", 6);
         CardCostMapper.registerCost("Central Office", 7);
         CardCostMapper.registerCost("Blob Destroyer", 6);
-        CardCostMapper.registerCost("Port of Call", 6);
+        CardCostMapper.registerCost("Battlecruiser",6);
+        CardCostMapper.registerCost("Brain World",8);
+        CardCostMapper.registerCost("Recycling Station",4);
+        CardCostMapper.registerCost("Blob World", 8);
         // Add all your cards here
     }
     /**
