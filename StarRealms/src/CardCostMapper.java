@@ -2,9 +2,6 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Maps card names to their purchase costs.
- */
 public class CardCostMapper implements Serializable {
     private static final long serialVersionUID = 1L;
 

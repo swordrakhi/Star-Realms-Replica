@@ -46,8 +46,6 @@ public class GameState implements Serializable {
         this.player1Name = p1Name;
         this.player2Name = p2Name;
         this.activePlayer = p1Name;
-
-        // Initialize all card data (classifications and abilities)
         CardRegistry.initializeAll();
 
         this.explorerCard = new Card("Explorer", 2, Card.CardType.EXPLORER,
@@ -98,7 +96,6 @@ public class GameState implements Serializable {
     }
 
     private String[] getAvailableShipPaths() {
-        // Dynamically scan the Ships directory
         List<String> paths = new ArrayList<>();
         File shipsDir = new File("StarRealms/public/SRCards/Ships");
         if (shipsDir.exists() && shipsDir.isDirectory()) {
@@ -107,7 +104,6 @@ public class GameState implements Serializable {
                 for (File f : files) paths.add(f.getPath());
             }
         }
-        // Fallback
         if (paths.isEmpty()) {
             for (int i = 1; i <= 10; i++)
                 paths.add(String.format("StarRealms/public/SRCards/Ships/2026-03-23-09-12-%04d.png", i));

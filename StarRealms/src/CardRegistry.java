@@ -478,7 +478,6 @@ public class CardRegistry {
         CardCostMapper.registerCost("War World", 5);
         CardCostMapper.registerCost("Blob Destroyer", 4);
         CardCostMapper.registerCost("Federation Shuttle", 1);
-        // In registerCardCosts():
         CardCostMapper.registerCost("Trade Escort", 5);
         CardCostMapper.registerCost("Command Ship", 8);
         CardCostMapper.registerCost("Flagship", 6);
@@ -487,7 +486,6 @@ public class CardRegistry {
         CardCostMapper.registerCost("Battle Pod", 2);
         CardCostMapper.registerCost("Trade Pod", 2);
         CardCostMapper.registerCost("Ram", 3);
-        // In registerCardCosts():
         CardCostMapper.registerCost("Blob Wheel", 3);
         CardCostMapper.registerCost("Blob World", 8);
         CardCostMapper.registerCost("The Hive", 5);
@@ -497,7 +495,6 @@ public class CardRegistry {
         CardCostMapper.registerCost("Neural Network", 5);
         CardCostMapper.registerCost("Cutter", 2);
         CardCostMapper.registerCost("Central Office", 7);
-        // In registerCardCosts():
         CardCostMapper.registerCost("Blob Carrier", 6);
         CardCostMapper.registerCost("Mothership", 5);
         CardCostMapper.registerCost("Brain World", 8);

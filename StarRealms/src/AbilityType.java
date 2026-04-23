@@ -1,9 +1,5 @@
 import java.io.Serializable;
 
-/**
- * Defines the trigger type or category of an ability.
- * This helps distinguish between main abilities, scrap triggers, ally bonuses, etc.
- */
 public enum AbilityType implements Serializable {
     MAIN("Main Ability", "Regular ability that activates when card is played"),
     ORR("One of two", "IDK"),
