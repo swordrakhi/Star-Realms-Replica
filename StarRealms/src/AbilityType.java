@@ -6,6 +6,7 @@ import java.io.Serializable;
  */
 public enum AbilityType implements Serializable {
     MAIN("Main Ability", "Regular ability that activates when card is played"),
+    ORR("One of two", "IDK"),
     SCRAP("Scrap Ability", "Ability that triggers when this card is scrapped"),
     ALLY("Ally Bonus", "Bonus that triggers when a card of the same faction is also played"),
     RECURRING("Recurring", "Ability that applies every turn if card is in play"),
