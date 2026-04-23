@@ -1,9 +1,4 @@
 import java.io.Serializable;
-
-/**
- * Represents a single effect and its value within an ability.
- * Allows an ability to have multiple effects (e.g., draw a card AND destroy a base).
- */
 public class AbilityEffectValue implements Serializable {
     private static final long serialVersionUID = 1L;
 
