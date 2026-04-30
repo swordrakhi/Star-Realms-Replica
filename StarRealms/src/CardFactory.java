@@ -20,7 +20,7 @@ public class CardFactory {
     }
 
     public static Card createScout() {
-        Card scout = new Card("Scout", 0, Card.CardType.EXPLORER,
+        Card scout = new Card("Scout", 0, Card.CardType.SHIP,
                 "Basic Trade Federation trader", "StarRealms/public/SRCards/Scout/scout.png");
         scout.addAbility(new Ability(AbilityEffect.TRADE, 1, "Trade value"));
         return scout;

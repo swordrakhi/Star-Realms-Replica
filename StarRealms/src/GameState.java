@@ -210,19 +210,12 @@ public class GameState implements Serializable {
      */
     private void awardCardEffects(Card card) {
         for (Ability a : card.getAbilities()) {
-            // Skip ally / scrap / ORR abilities — those need extra logic.
             AbilityType at = a.getAbilityType();
             if (at == AbilityType.ALLY || at == AbilityType.SCRAP
                     || at == AbilityType.ORR || at == AbilityType.RECURRING) {
                 continue;
             }
-            // Top-level fields (legacy single-effect abilities)
-            if (a.getEffect() == AbilityEffect.TRADE) {
-                currentTrade += Math.max(a.getValue(), 0);
-            } else if (a.getEffect() == AbilityEffect.DAMAGE) {
-                currentDamage += Math.max(a.getValue(), 0);
-            }
-            // Multi-effect abilities (added via addEffect)
+            // REMOVE the top-level a.getEffect() / a.getValue() block entirely
             for (AbilityEffectValue ev : a.getEffects()) {
                 if (ev.getEffect() == AbilityEffect.TRADE) {
                     currentTrade += Math.max(ev.getValue(), 0);
