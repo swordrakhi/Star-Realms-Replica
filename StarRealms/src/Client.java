@@ -21,29 +21,24 @@ public class Client {
 
     private void showJoinFrame() {
         joinFrame = new JoinGameFrame();
-        joinFrame.setOnJoinListener(connectionData -> {
-            connectToServer(connectionData.ip, connectionData.port, connectionData.username);
-        });
+        joinFrame.setOnJoinListener(connectionData ->
+                connectToServer(connectionData.ip, connectionData.port, connectionData.username));
     }
 
     private void connectToServer(String ipAddress, int port, String user) {
         username = user;
-
         new Thread(() -> {
             int attempts = 0;
             boolean connected = false;
-
             while (!connected && attempts < 5) {
                 try {
                     socket = new Socket(ipAddress, port);
                     outputStream = new ObjectOutputStream(socket.getOutputStream());
                     inputStream = new ObjectInputStream(socket.getInputStream());
-
                     outputStream.writeObject(new Message(Message.Type.JOIN_REQUEST, username));
                     outputStream.reset();
 
                     Message response = (Message) inputStream.readObject();
-
                     if (response.getType() == Message.Type.JOIN_ACCEPTED) {
                         connected = true;
                         SwingUtilities.invokeLater(() -> {
@@ -54,21 +49,16 @@ public class Client {
                         Thread listenerThread = new Thread(new ServerListener());
                         listenerThread.setDaemon(true);
                         listenerThread.start();
-
                     } else if (response.getType() == Message.Type.JOIN_REJECTED) {
                         socket.close();
                         attempts++;
-                        SwingUtilities.invokeLater(() -> {
-                            joinFrame.showError("Username taken: " + response.getContent());
-                        });
+                        SwingUtilities.invokeLater(() ->
+                                joinFrame.showError("Username taken: " + response.getContent()));
                     }
-
                 } catch (Exception e) {
                     attempts++;
                     String errorMsg = "Connection failed: " + e.getMessage();
-                    if (attempts < 5) {
-                        errorMsg += "\nRetrying (" + attempts + "/5)...";
-                    }
+                    if (attempts < 5) errorMsg += "\nRetrying (" + attempts + "/5)...";
                     final String msg = errorMsg;
                     int finalAttempts = attempts;
                     SwingUtilities.invokeLater(() -> {
@@ -80,12 +70,7 @@ public class Client {
                             joinFrame.showError("Could not connect after 5 attempts.");
                         }
                     });
-
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException ex) {
-                        Thread.currentThread().interrupt();
-                    }
+                    try { Thread.sleep(1000); } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
                 }
             }
         }).start();
@@ -102,6 +87,14 @@ public class Client {
                 gameBoardFrame.addChatMessage("[ERROR] Failed to send message");
             }
         });
+        gameBoardFrame.setOnActionListener(action -> {
+            try {
+                outputStream.writeObject(new Message(Message.Type.PLAYER_ACTION, action.toString(), action));
+                outputStream.reset();
+            } catch (Exception e) {
+                gameBoardFrame.addChatMessage("[ERROR] Failed to send action: " + e.getMessage());
+            }
+        });
     }
 
     class ServerListener implements Runnable {
@@ -113,9 +106,7 @@ public class Client {
                     handleMessage(message);
                 }
             } catch (Exception e) {
-                SwingUtilities.invokeLater(() -> {
-                    gameBoardFrame.showDisconnectedMessage();
-                });
+                SwingUtilities.invokeLater(() -> gameBoardFrame.showDisconnectedMessage());
             }
         }
 
@@ -123,42 +114,38 @@ public class Client {
             switch (message.getType()) {
                 case PLAYER_JOINED:
                     SwingUtilities.invokeLater(() ->
-                            gameBoardFrame.addChatMessage("[LOBBY] " + message.getContent())
-                    );
+                            gameBoardFrame.addChatMessage("[LOBBY] " + message.getContent()));
                     break;
                 case CHAT:
                     SwingUtilities.invokeLater(() ->
-                            gameBoardFrame.addChatMessage(message.getContent())
-                    );
+                            gameBoardFrame.addChatMessage(message.getContent()));
                     break;
                 case GAME_START:
-                    SwingUtilities.invokeLater(() -> {
-                        gameBoardFrame.addChatMessage("[SYSTEM] Game has started!");
-                    });
+                    SwingUtilities.invokeLater(() ->
+                            gameBoardFrame.addChatMessage("[SYSTEM] Game has started!"));
                     break;
                 case GAME_STATE_UPDATE:
                     GameState state = message.getGameState();
                     if (state != null) {
-
                         String opponent = state.getPlayer1Name().equals(username)
-                                ? state.getPlayer2Name()
-                                : state.getPlayer1Name();
+                                ? state.getPlayer2Name() : state.getPlayer1Name();
                         SwingUtilities.invokeLater(() -> {
                             gameBoardFrame.setOpponentName(opponent);
                             gameBoardFrame.updateGameState(state);
+                            if (message.getContent() != null && !message.getContent().equals("Initial state")) {
+                                gameBoardFrame.addChatMessage("[GAME] " + message.getContent());
+                            }
                         });
                     }
                     break;
                 case TURN_END:
                 case PLAYER_ACTION:
                     SwingUtilities.invokeLater(() ->
-                            gameBoardFrame.addChatMessage("[GAME] " + message.getContent())
-                    );
+                            gameBoardFrame.addChatMessage("[GAME] " + message.getContent()));
                     break;
                 default:
                     SwingUtilities.invokeLater(() ->
-                            gameBoardFrame.addChatMessage("[SERVER] " + message.getContent())
-                    );
+                            gameBoardFrame.addChatMessage("[SERVER] " + message.getContent()));
                     break;
             }
         }

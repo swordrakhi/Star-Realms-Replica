@@ -1,6 +1,7 @@
 import java.io.Serializable;
 
 public class Message implements Serializable {
+    private static final long serialVersionUID = 2L;
 
     public enum Type {
         JOIN_REQUEST,
@@ -20,6 +21,7 @@ public class Message implements Serializable {
     private final String content;
     private GameState gameState;
     private String actionDetails;
+    private GameAction action;
 
     public Message(Type type, String content) {
         this.type = type;
@@ -38,21 +40,17 @@ public class Message implements Serializable {
         this.actionDetails = actionDetails;
     }
 
-    public Type getType() {
-        return type;
+    public Message(Type type, String content, GameAction action) {
+        this.type = type;
+        this.content = content;
+        this.action = action;
     }
 
-    public String getContent() {
-        return content;
-    }
-
-    public GameState getGameState() {
-        return gameState;
-    }
-
-    public String getActionDetails() {
-        return actionDetails;
-    }
+    public Type getType() { return type; }
+    public String getContent() { return content; }
+    public GameState getGameState() { return gameState; }
+    public String getActionDetails() { return actionDetails; }
+    public GameAction getAction() { return action; }
 
     @Override
     public String toString() {

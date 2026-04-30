@@ -8,7 +8,12 @@ import java.util.List;
 import java.util.Scanner;
 import javax.swing.*;
 
-
+/**
+ * Authoritative server. Owns the canonical GameState and exposes one mutation
+ * path: applyActionAndBroadcast(). Both the connected client (via its socket)
+ * and the host (via the ServerBoardFrame action listener) funnel through that
+ * single method, so the state can never diverge.
+ */
 public class Server {
 
     private static final List<ClientHandler> connectedClients = new ArrayList<>();
@@ -30,7 +35,6 @@ public class Server {
             System.out.println("Username cannot be empty. Exiting.");
             return;
         }
-
         takenUsernames.add(hostUsername);
 
         System.out.print("Enter port to host on: ");
@@ -46,22 +50,23 @@ public class Server {
         SwingUtilities.invokeLater(() -> {
             serverBoardFrame = new ServerBoardFrame(hostUsername);
             serverBoardFrame.addChatMessage("[SYSTEM] Server started on port " + finalPort);
-            serverBoardFrame.addChatMessage("[SYSTEM] IP Address: ");
             try {
-                serverBoardFrame.addChatMessage(java.net.InetAddress.getLocalHost().getHostAddress());
+                serverBoardFrame.addChatMessage("[SYSTEM] IP Address: "
+                        + java.net.InetAddress.getLocalHost().getHostAddress());
             } catch (Exception e) {
-                serverBoardFrame.addChatMessage("localhost");
+                serverBoardFrame.addChatMessage("[SYSTEM] IP Address: localhost");
             }
             serverBoardFrame.addChatMessage("[SYSTEM] Waiting for players...");
-            
+
             serverBoardFrame.setOnMessageSentListener(message -> {
                 String formatted = hostUsername + " (host): " + message;
                 serverBoardFrame.addChatMessage(formatted);
                 broadcast(new Message(Message.Type.CHAT, formatted), null);
             });
+
+            // Host actions feed the same path as remote actions.
+            serverBoardFrame.setOnActionListener(Server::applyActionAndBroadcast);
         });
-        
-        final String finalHostUsername = hostUsername;
 
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             while (connectedClients.isEmpty()) {
@@ -77,7 +82,6 @@ public class Server {
                 thread.start();
             }
             System.out.println("Lobby is now full, no longer accepting connections");
-
         } catch (Exception e) {
             System.out.println("Server error: " + e.getMessage());
         }
@@ -87,7 +91,7 @@ public class Server {
         connectedClients.add(newClient);
         takenUsernames.add(username);
         broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has joined the lobby"), newClient);
-        System.out.println("[Lobby] " + username + " joined. Players in lobby: " + takenUsernames.size());
+        System.out.println("[Lobby] " + username + " joined.");
         if (serverBoardFrame != null) {
             SwingUtilities.invokeLater(() -> {
                 serverBoardFrame.setOpponentName(username);
@@ -98,53 +102,74 @@ public class Server {
             startGame();
         }
     }
-    
+
     private static synchronized void startGame() {
         if (gameStarted || connectedClients.size() != 1) return;
-        
         gameStarted = true;
         gameState = new GameState();
-        String player2Name = takenUsernames.stream().filter(u -> !u.equals(hostUsername)).findFirst().orElse("Player 2");
+        String player2Name = takenUsernames.stream()
+                .filter(u -> !u.equals(hostUsername)).findFirst().orElse("Player 2");
         gameState.initializeGame(hostUsername, player2Name);
-        
+
         System.out.println("[Game] Starting Star Realms game between " + hostUsername + " and " + player2Name);
         broadcast(new Message(Message.Type.GAME_START, "Game starting!"), null);
+
         new Thread(() -> {
             try {
                 Thread.sleep(500);
                 broadcast(new Message(Message.Type.GAME_STATE_UPDATE, "Initial state", gameState), null);
             } catch (InterruptedException ignored) {}
         }).start();
-        
+
         if (serverBoardFrame != null) {
             SwingUtilities.invokeLater(() -> {
-                serverBoardFrame.addChatMessage("[SYSTEM] Game has started! " + hostUsername + " goes first.");
-                //broadcast(new Message(Message.Type.GAME_START, "[SYSTEM] Game has started! " + hostUsername + " goes first.", gameState),null);
+                serverBoardFrame.addChatMessage("[SYSTEM] Game started! " + hostUsername + " goes first.");
                 serverBoardFrame.updateGameState(gameState);
+            });
+        }
+    }
+
+    /**
+     * The single mutation path. Called from both the host's UI listener and
+     * remote ClientHandler messages. Applies the action to the canonical
+     * GameState, then broadcasts the new state to everyone (host's UI included).
+     */
+    public static synchronized void applyActionAndBroadcast(GameAction action) {
+        if (gameState == null || !gameStarted) return;
+        boolean ok = gameState.applyAction(action);
+        if (!ok) {
+            // Reject silently — could send a NACK to just the actor.
+            return;
+        }
+        // Notify all clients of the new state.
+        broadcast(new Message(Message.Type.GAME_STATE_UPDATE,
+                action.toString(), gameState), null);
+        // And refresh the host's own view.
+        if (serverBoardFrame != null) {
+            SwingUtilities.invokeLater(() -> {
+                serverBoardFrame.updateGameState(gameState);
+                serverBoardFrame.addChatMessage("[GAME] " + action);
             });
         }
     }
 
     public static synchronized boolean isUsernameTaken(String username) {
         for (String taken : takenUsernames) {
-            if (taken.equalsIgnoreCase(username)) {
-                return true;
-            }
+            if (taken.equalsIgnoreCase(username)) return true;
         }
         return false;
     }
+
     public static synchronized void broadcast(Message message, ClientHandler sender) {
         for (ClientHandler client : connectedClients) {
-            if (client != sender) {
-                client.sendMessage(message);
-            }
+            if (client != sender) client.sendMessage(message);
         }
     }
 
     public static synchronized void removeClient(ClientHandler client) {
         connectedClients.remove(client);
     }
-    
+
     public static synchronized void notifyClientDisconnected(String clientUsername) {
         if (serverBoardFrame != null) {
             SwingUtilities.invokeLater(() -> {
@@ -155,15 +180,12 @@ public class Server {
     }
 
     static class ClientHandler implements Runnable {
-
         private final Socket socket;
         private ObjectInputStream inputStream;
         private ObjectOutputStream outputStream;
         private String username;
 
-        public ClientHandler(Socket socket) {
-            this.socket = socket;
-        }
+        public ClientHandler(Socket socket) { this.socket = socket; }
 
         @Override
         public void run() {
@@ -174,24 +196,20 @@ public class Server {
 
                 if (joinRequest.getType() == Message.Type.JOIN_REQUEST) {
                     String requestedName = joinRequest.getContent().trim();
-
                     if (requestedName.isEmpty()) {
                         sendMessage(new Message(Message.Type.JOIN_REJECTED, "Username cannot be empty"));
                         socket.close();
                         return;
                     }
-
                     if (Server.isUsernameTaken(requestedName)) {
                         sendMessage(new Message(Message.Type.JOIN_REJECTED,
-                                "Username \"" + requestedName + "\" is already taken. Please choose another"));
-                        System.out.println("[Rejected] Username \"" + requestedName + "\" is already taken");
+                                "Username \"" + requestedName + "\" is already taken."));
                         socket.close();
                         return;
                     }
-
                     username = requestedName;
                     sendMessage(new Message(Message.Type.JOIN_ACCEPTED,
-                            "Welcome to the lobby, " + username));
+                            "Welcome, " + username));
                     Server.registerClient(this, username);
 
                     while (true) {
@@ -201,23 +219,32 @@ public class Server {
                                 String formatted = username + ": " + msg.getContent();
                                 System.out.println("[Chat] " + formatted);
                                 Server.broadcast(new Message(Message.Type.CHAT, formatted), null);
+                                if (serverBoardFrame != null) {
+                                    SwingUtilities.invokeLater(() ->
+                                            serverBoardFrame.addChatMessage(formatted));
+                                }
                                 break;
                             case PLAYER_ACTION:
+                                if (msg.getAction() != null) {
+                                    Server.applyActionAndBroadcast(msg.getAction());
+                                }
+                                break;
                             case TURN_END:
-                                Server.broadcast(msg, this);
+                                Server.applyActionAndBroadcast(
+                                        new GameAction(GameAction.Type.END_TURN, username));
                                 break;
                             default:
                                 break;
                         }
                     }
                 }
-
             } catch (Exception e) {
                 if (username != null) {
                     System.out.println("[Lobby] " + username + " disconnected.");
                     Server.removeClient(this);
                     Server.notifyClientDisconnected(username);
-                    Server.broadcast(new Message(Message.Type.PLAYER_JOINED, username + " has left the lobby."), null);
+                    Server.broadcast(new Message(Message.Type.PLAYER_JOINED,
+                            username + " has left the lobby."), null);
                 }
             } finally {
                 try { socket.close(); } catch (Exception ignored) {}
