@@ -12,7 +12,6 @@ public enum AbilityEffect implements Serializable {
     ALLYALL("Ally All", "Ally for all factions"),
     SHIPDBOOST("Damage to all ships", "Dmg"),
     DESTROY_BASE("Destroy Base", "Reduce opponent's bases"),
-    TRANSFER("Transfer", "Transfer cards between zones"),
     HEALTH("Health", "Base health"),
     PlACE_TOP("Place", "Place next ship you purchase at the top of deck");
 

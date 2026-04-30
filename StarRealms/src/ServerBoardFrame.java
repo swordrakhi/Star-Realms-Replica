@@ -1,5 +1,7 @@
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,30 +89,28 @@ public class ServerBoardFrame extends JFrame {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createLineBorder(new Color(220, 50, 50), 2));
         panel.setBackground(new Color(30, 10, 10, 150));
-        panel.setPreferredSize(new Dimension(0, 130));
-        JPanel opponentInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
+        panel.setPreferredSize(new Dimension(0, 140));
+
+        JPanel opponentInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         opponentInfoPanel.setOpaque(false);
 
         opponentNameLabel = new JLabel(opponentName);
         opponentNameLabel.setFont(new Font("Arial", Font.BOLD, 20));
         opponentNameLabel.setForeground(new Color(220, 50, 50));
         opponentInfoPanel.add(opponentNameLabel);
+
         activePlayerLabel = new JLabel("");
         activePlayerLabel.setFont(new Font("Arial", Font.PLAIN, 12));
         activePlayerLabel.setForeground(new Color(255, 200, 0));
         opponentInfoPanel.add(activePlayerLabel);
 
-        JLabel authorityLabelText = new JLabel("Authority:");
-        authorityLabelText.setFont(new Font("Arial", Font.PLAIN, 14));
-        authorityLabelText.setForeground(Color.WHITE);
-        opponentInfoPanel.add(authorityLabelText);
-
-        opponentAuthorityLabel = new JLabel(String.valueOf(opponentAuthority));
-        opponentAuthorityLabel.setFont(new Font("Arial", Font.BOLD, 28));
-        opponentAuthorityLabel.setForeground(new Color(220, 50, 50));
-        opponentInfoPanel.add(opponentAuthorityLabel);
+        // Counter displays
+        opponentInfoPanel.add(createCounterDisplay("Authority", String.valueOf(opponentAuthority), new Color(220, 50, 50)));
+        opponentInfoPanel.add(createCounterDisplay("Trade", "0", new Color(100, 150, 200)));
+        opponentInfoPanel.add(createCounterDisplay("Damage", "0", new Color(255, 100, 100)));
 
         panel.add(opponentInfoPanel, BorderLayout.WEST);
+
         JPanel opponentCardsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         opponentCardsPanel.setOpaque(false);
         String backImagePath = "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png";
@@ -121,6 +121,39 @@ public class ServerBoardFrame extends JFrame {
 
         panel.add(opponentCardsPanel, BorderLayout.CENTER);
         return panel;
+    }
+
+    private JPanel createCounterDisplay(String label, String value, Color color) {
+        JPanel counterPanel = new JPanel(new BorderLayout(5, 0)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g;
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 100));
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+                g2.setColor(color);
+                g2.setStroke(new BasicStroke(2));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+            }
+        };
+        counterPanel.setOpaque(false);
+        counterPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        counterPanel.setPreferredSize(new Dimension(100, 50));
+
+        JLabel labelText = new JLabel(label);
+        labelText.setFont(new Font("Arial", Font.BOLD, 11));
+        labelText.setForeground(color);
+        labelText.setHorizontalAlignment(JLabel.CENTER);
+        counterPanel.add(labelText, BorderLayout.NORTH);
+
+        JLabel valueText = new JLabel(value);
+        valueText.setFont(new Font("Arial", Font.BOLD, 20));
+        valueText.setForeground(color);
+        valueText.setHorizontalAlignment(JLabel.CENTER);
+        counterPanel.add(valueText, BorderLayout.CENTER);
+
+        return counterPanel;
     }
     private List<String> getRandomTradeRowCards(int count) {
         List<String> allCards = new ArrayList<>();
@@ -164,58 +197,82 @@ public class ServerBoardFrame extends JFrame {
         return deck.subList(0, 5);
     }
     private JPanel createTradePanel() {
-        JPanel tradePanel = new JPanel(new BorderLayout(10, 10));
+        JPanel tradePanel = new JPanel(new BorderLayout(15, 15));
         tradePanel.setOpaque(false);
+
+        // Title
         JLabel tradeTitle = new JLabel("Trade Row");
-        tradeTitle.setFont(new Font("Arial", Font.BOLD, 16));
-        tradeTitle.setForeground(Color.WHITE);
+        tradeTitle.setFont(new Font("Arial", Font.BOLD, 18));
+        tradeTitle.setForeground(new Color(200, 200, 255));
         tradePanel.add(tradeTitle, BorderLayout.NORTH);
-        tradeRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+
+        // Center area: Trade row cards + Explorer deck side-by-side
+        JPanel centerArea = new JPanel(new BorderLayout(20, 10));
+        centerArea.setOpaque(false);
+
+        // Trade row cards (larger)
+        tradeRowPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
         tradeRowPanel.setOpaque(false);
 
+        List<String> tradeRowCards = getRandomTradeRowCards(5);
+        for (String cardPath : tradeRowCards) {
+            JPanel cardPanel = createZoomableCardPanel(cardPath, 90, 150);
+            tradeRowPanel.add(cardPanel);
+        }
+        centerArea.add(tradeRowPanel, BorderLayout.CENTER);
 
-        tradePanel.add(tradeRowPanel, BorderLayout.CENTER);
-        decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 50, 10));
-        decksPanel.setOpaque(false);
-
+        // Explorer deck on the right
         JPanel explorerDeckPanel = createDeckDisplay("Explorer Deck", new Color(100, 150, 200),
                 "StarRealms/public/SRCards/Explorer/explorer.png");
-        decksPanel.add(explorerDeckPanel);
+        explorerDeckPanel.setPreferredSize(new Dimension(140, 180));
+        centerArea.add(explorerDeckPanel, BorderLayout.EAST);
 
-        JPanel playdecksPanel = new JPanel(new GridLayout(1, 2, 30, 0));
-        playdecksPanel.setOpaque(false);
+        tradePanel.add(centerArea, BorderLayout.CENTER);
 
-        JPanel hostDeckPanel = createDeckDisplay("Your Deck", new Color(100, 200, 255),
+        // Bottom: Player and Opponent decks
+        decksPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 40, 10));
+        decksPanel.setOpaque(false);
+
+        JPanel hostDeckPanel = createDeckDisplay("Your Deck", new Color(100, 200, 100),
                 "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png");
-        playdecksPanel.add(hostDeckPanel);
+        hostDeckPanel.setPreferredSize(new Dimension(140, 100));
+        decksPanel.add(hostDeckPanel);
 
         JPanel opponentDeckPanel = createDeckDisplay("Opponent Deck", new Color(220, 100, 100),
                 "StarRealms/public/SRCards/Back of Card/2026-03-19-09-46-0001.png");
-        playdecksPanel.add(opponentDeckPanel);
-
-        decksPanel.add(playdecksPanel);
+        opponentDeckPanel.setPreferredSize(new Dimension(140, 100));
+        decksPanel.add(opponentDeckPanel);
 
         tradePanel.add(decksPanel, BorderLayout.SOUTH);
         return tradePanel;
     }
 
     private JPanel createDeckDisplay(String title, Color color, String backImagePath) {
-        JPanel deckPanel = new JPanel(new BorderLayout(5, 5));
+        JPanel deckPanel = new JPanel(new BorderLayout(5, 8));
         deckPanel.setOpaque(false);
-        deckPanel.setBorder(BorderFactory.createLineBorder(color, 2));
-        deckPanel.setPreferredSize(new Dimension(120, 80));
+        deckPanel.setBorder(BorderFactory.createLineBorder(color, 3));
+        deckPanel.setBackground(new Color(20, 20, 35, 150));
 
         JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 13));
         titleLabel.setForeground(color);
         titleLabel.setHorizontalAlignment(JLabel.CENTER);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
         deckPanel.add(titleLabel, BorderLayout.NORTH);
-        JLabel cardBackLabel = createCardImageLabel(backImagePath, 40, 60);
-        deckPanel.add(cardBackLabel, BorderLayout.WEST);
+
+        JPanel cardAndCountPanel = new JPanel(new BorderLayout(8, 0));
+        cardAndCountPanel.setOpaque(false);
+        cardAndCountPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+        JPanel cardPanel = createZoomableCardPanel(backImagePath, 50, 75);
+        cardAndCountPanel.add(cardPanel, BorderLayout.WEST);
+
         JLabel countLabel = new JLabel("0 cards");
-        countLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        countLabel.setFont(new Font("Arial", Font.BOLD, 18));
         countLabel.setForeground(color);
         countLabel.setHorizontalAlignment(JLabel.CENTER);
+        countLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 0));
+
         if (title.contains("Your Deck")) {
             hostDeckCountLabel = countLabel;
         } else if (title.contains("Opponent Deck")) {
@@ -224,7 +281,8 @@ public class ServerBoardFrame extends JFrame {
             explorerCountLabel = countLabel;
         }
 
-        deckPanel.add(countLabel, BorderLayout.CENTER);
+        cardAndCountPanel.add(countLabel, BorderLayout.CENTER);
+        deckPanel.add(cardAndCountPanel, BorderLayout.CENTER);
 
         return deckPanel;
     }
@@ -234,9 +292,10 @@ public class ServerBoardFrame extends JFrame {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createLineBorder(new Color(100, 200, 255), 2));
         panel.setBackground(new Color(10, 20, 40, 150));
-        panel.setPreferredSize(new Dimension(0, 130));
+        panel.setPreferredSize(new Dimension(0, 140));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        JPanel hostInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
+
+        JPanel hostInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         hostInfoPanel.setOpaque(false);
 
         JLabel hostNameLabel = new JLabel(hostUsername + " (You - Host)");
@@ -244,20 +303,17 @@ public class ServerBoardFrame extends JFrame {
         hostNameLabel.setForeground(new Color(100, 200, 255));
         hostInfoPanel.add(hostNameLabel);
 
-        JLabel authorityLabelText = new JLabel("Authority:");
-        authorityLabelText.setFont(new Font("Arial", Font.PLAIN, 14));
-        authorityLabelText.setForeground(Color.WHITE);
-        hostInfoPanel.add(authorityLabelText);
-
+        // Counter displays with better styling
         hostAuthorityLabel = new JLabel(String.valueOf(hostAuthority));
         hostAuthorityLabel.setFont(new Font("Arial", Font.BOLD, 28));
         hostAuthorityLabel.setForeground(new Color(100, 200, 255));
-        hostInfoPanel.add(hostAuthorityLabel);
+        hostInfoPanel.add(createCounterDisplay("Authority", String.valueOf(hostAuthority), new Color(100, 200, 255)));
+        hostInfoPanel.add(createCounterDisplay("Trade", "0", new Color(100, 200, 255)));
+        hostInfoPanel.add(createCounterDisplay("Damage", "0", new Color(255, 150, 150)));
 
         panel.add(hostInfoPanel, BorderLayout.WEST);
         hostHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         hostHandPanel.setOpaque(false);
-
 
         panel.add(hostHandPanel, BorderLayout.CENTER);
 
@@ -362,6 +418,64 @@ public class ServerBoardFrame extends JFrame {
         return chatPanel;
     }
 
+    private JPanel createZoomableCardPanel(String cardPath, int baseWidth, int baseHeight) {
+        JPanel cardPanel = new JPanel() {
+            private ImageIcon baseIcon;
+            private ImageIcon hoverIcon;
+
+            {
+                try {
+                    File cardFile = new File(cardPath);
+                    if (cardFile.exists()) {
+                        ImageIcon icon = new ImageIcon(cardPath);
+                        Image baseImage = icon.getImage().getScaledInstance(baseWidth, baseHeight, Image.SCALE_SMOOTH);
+                        baseIcon = new ImageIcon(baseImage);
+
+                        int hoverWidth = (int) (baseWidth * 1.6);
+                        int hoverHeight = (int) (baseHeight * 1.6);
+                        Image hoverImage = icon.getImage().getScaledInstance(hoverWidth, hoverHeight, Image.SCALE_SMOOTH);
+                        hoverIcon = new ImageIcon(hoverImage);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                setPreferredSize(new Dimension(baseWidth, baseHeight));
+                setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
+                addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseEntered(MouseEvent e) {
+                        if (hoverIcon != null) {
+                            setPreferredSize(new Dimension((int)(baseWidth * 1.6), (int)(baseHeight * 1.6)));
+                            repaint();
+                            getParent().repaint();
+                        }
+                    }
+
+                    @Override
+                    public void mouseExited(MouseEvent e) {
+                        setPreferredSize(new Dimension(baseWidth, baseHeight));
+                        repaint();
+                        getParent().repaint();
+                    }
+                });
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                ImageIcon icon = getSize().width > baseWidth ? hoverIcon : baseIcon;
+                if (icon != null) {
+                    int x = (getWidth() - icon.getIconWidth()) / 2;
+                    int y = (getHeight() - icon.getIconHeight()) / 2;
+                    icon.paintIcon(this, g, x, y);
+                }
+            }
+        };
+        cardPanel.setOpaque(false);
+        cardPanel.setLayout(null);
+        return cardPanel;
+    }
+
     private JLabel createCardImageLabel(String cardPath, int width, int height) {
         JLabel label = new JLabel();
         try {
@@ -455,9 +569,8 @@ public class ServerBoardFrame extends JFrame {
         if (gameState == null || tradeRowPanel == null) return;
         tradeRowPanel.removeAll();
         for (Card card : gameState.getTradeRow()) {
-            JLabel cardLabel = createCardImageLabel(card.getImagePath(), 70, 120);
-            cardLabel.setBorder(BorderFactory.createLineBorder(new Color(200, 180, 0), 2));
-            tradeRowPanel.add(cardLabel);
+            JPanel cardPanel = createZoomableCardPanel(card.getImagePath(), 90, 150);
+            tradeRowPanel.add(cardPanel);
         }
         tradeRowPanel.revalidate();
         tradeRowPanel.repaint();
