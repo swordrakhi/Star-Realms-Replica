@@ -1,14 +1,6 @@
 import java.util.List;
 
-/**
- * Builds Card / Ship instances. The createFromRegistry method is the canonical
- * way to create any card whose data lives in CardRegistry — it pulls the type,
- * faction, cost, abilities, and image path together into a single Card object.
- */
 public class CardFactory {
-
-    // Where the card art lives. The current project keeps every named card
-    // (ships, bases, outposts) inside this single folder, named "<Name>.png".
     private static final String SHIPS_DIR = "StarRealms/public/SRCards/Ships/";
 
     public static Ship createViper() {
@@ -34,12 +26,6 @@ public class CardFactory {
         explorer.addTrait("Corvette");
         return explorer;
     }
-
-    /**
-     * Build a Card (or Ship) for any name registered in the CardRegistry.
-     * Pulls type from CardClassifier, abilities from CardAbilityMapper,
-     * cost from CardCostMapper, and assembles a fresh instance.
-     */
     public static Card createFromRegistry(String cardName) {
         if (!CardClassifier.isCardRegistered(cardName)) {
             return null;
@@ -50,12 +36,8 @@ public class CardFactory {
 
         Card card;
         if (type == Card.CardType.SHIP) {
-            // Ships are built as Ship instances so combat stats are tracked.
             card = new Ship(cardName, cost, Faction.TRADE_FEDERATION, 0, 0,
                     cardName, imagePath);
-            // The faction info is stored on the Ship class — overwrite via
-            // a fresh Ship when we know more (best-effort: we don't have a
-            // setter, but the abilities themselves carry faction info).
         } else {
             card = new Card(cardName, cost, type, cardName, imagePath);
         }
@@ -67,7 +49,7 @@ public class CardFactory {
         return card;
     }
 
-    public static Ship createCustomShip(String name, int cost, Faction faction,
+    /*public static Ship createCustomShip(String name, int cost, Faction faction,
                                         int attack, int defense, String imagePath) {
         return new Ship(name, cost, faction, attack, defense, "Custom ship", imagePath);
     }
@@ -75,5 +57,5 @@ public class CardFactory {
     public static Card createCustomCard(String name, int cost, Card.CardType type,
                                        String description, String imagePath) {
         return new Card(name, cost, type, description, imagePath);
-    }
+    }*/
 }

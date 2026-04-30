@@ -10,11 +10,6 @@ public class CardAbilityMapper implements Serializable {
 
     private static final Map<String, List<Ability>> cardAbilities = new HashMap<>();
 
-    static {
-        // Add your card ability mappings here
-        // Format: addAbility("Card Name", new Ability(...));
-    }
-
     public static void addAbility(String cardName, Ability ability) {
         if (ability != null) {
             cardAbilities.computeIfAbsent(cardName, k -> new ArrayList<>()).add(ability);
