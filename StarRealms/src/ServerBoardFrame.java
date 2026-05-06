@@ -437,8 +437,6 @@ public class ServerBoardFrame extends JFrame {
         return chatPanel;
     }
 
-    // ----------- chat & networking hooks -----------
-
     private void onSendMessage(ActionEvent e) {
         String message = chatInput.getText().trim();
         if (!message.isEmpty()) {
@@ -472,7 +470,6 @@ public class ServerBoardFrame extends JFrame {
         if (onActionListener != null) onActionListener.accept(a);
     }
 
-    // ----------- VIEW -----------
 
     public void updateGameState(GameState newGameState) {
         this.gameState = newGameState;
@@ -595,14 +592,12 @@ public class ServerBoardFrame extends JFrame {
         CardComponentFactory.showCardListDialog(this, "Your Discard Pile",
                 gameState.getPlayerDiscard(hostUsername));
     }
-
-    // legacy setters
-    public void setHostAuthority(int authority) {
+    /*public void setHostAuthority(int authority) {
         if (hostAuthorityValueLabel != null) hostAuthorityValueLabel.setText(String.valueOf(authority));
     }
     public void setOpponentAuthority(int authority) {
         if (opponentAuthorityValueLabel != null) opponentAuthorityValueLabel.setText(String.valueOf(authority));
     }
     public int getHostAuthority() { return gameState == null ? 50 : gameState.getPlayerAuthority(hostUsername); }
-    public int getOpponentAuthority() { return gameState == null ? 50 : gameState.getPlayerAuthority(oppName()); }
+    public int getOpponentAuthority() { return gameState == null ? 50 : gameState.getPlayerAuthority(oppName()); }*/
 }

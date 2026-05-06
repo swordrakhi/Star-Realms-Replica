@@ -41,7 +41,6 @@ public class CardRegistry {
         CardClassifier.registerCard("Trade Bot", Card.CardType.SHIP, Faction.MACHINE);
         CardClassifier.registerCard("Missile Bot", Card.CardType.SHIP, Faction.MACHINE);
         CardClassifier.registerCard("Patrol Mech", Card.CardType.SHIP, Faction.MACHINE);
-        CardClassifier.registerCard("Neural Network", Card.CardType.OUTPOST, Faction.MACHINE);
         CardClassifier.registerCard("Cutter", Card.CardType.SHIP, Faction.TRADE_FEDERATION);
         CardClassifier.registerCard("Central Office", Card.CardType.BASE, Faction.TRADE_FEDERATION);
         // In registerCardClassifications():
@@ -347,15 +346,6 @@ public class CardRegistry {
         ally.addEffect(AbilityEffect.SCRAP, 1);
         CardAbilityMapper.addAbility("Patrol Mech", ally);
 
-// Neural Network
-        main = new Ability(AbilityType.MAIN, "Main");
-        main.addEffect(AbilityEffect.DRAW, 1);
-        CardAbilityMapper.addAbility("Neural Network", main);
-        ally = new Ability(AbilityType.ALLY, "Ally");
-        ally.addEffect(AbilityEffect.SCRAP, 1);
-        CardAbilityMapper.addAbility("Neural Network", ally);
-        CardAbilityMapper.addAbility("Neural Network", new Ability(AbilityEffect.HEALTH, 5, "Base health"));
-
 // Cutter
         main = new Ability(AbilityType.MAIN, "Main");
         main.addEffect(AbilityEffect.TRADE, 2);
@@ -492,7 +482,6 @@ public class CardRegistry {
         CardCostMapper.registerCost("Trade Bot", 1);
         CardCostMapper.registerCost("Missile Bot", 2);
         CardCostMapper.registerCost("Patrol Mech", 4);
-        CardCostMapper.registerCost("Neural Network", 5);
         CardCostMapper.registerCost("Cutter", 2);
         CardCostMapper.registerCost("Central Office", 7);
         CardCostMapper.registerCost("Blob Carrier", 6);

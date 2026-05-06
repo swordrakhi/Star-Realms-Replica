@@ -8,12 +8,6 @@ import java.util.List;
 import java.util.Scanner;
 import javax.swing.*;
 
-/**
- * Authoritative server. Owns the canonical GameState and exposes one mutation
- * path: applyActionAndBroadcast(). Both the connected client (via its socket)
- * and the host (via the ServerBoardFrame action listener) funnel through that
- * single method, so the state can never diverge.
- */
 public class Server {
 
     private static final List<ClientHandler> connectedClients = new ArrayList<>();
@@ -63,8 +57,6 @@ public class Server {
                 serverBoardFrame.addChatMessage(formatted);
                 broadcast(new Message(Message.Type.CHAT, formatted), null);
             });
-
-            // Host actions feed the same path as remote actions.
             serverBoardFrame.setOnActionListener(Server::applyActionAndBroadcast);
         });
 
@@ -128,23 +120,14 @@ public class Server {
             });
         }
     }
-
-    /**
-     * The single mutation path. Called from both the host's UI listener and
-     * remote ClientHandler messages. Applies the action to the canonical
-     * GameState, then broadcasts the new state to everyone (host's UI included).
-     */
     public static synchronized void applyActionAndBroadcast(GameAction action) {
         if (gameState == null || !gameStarted) return;
         boolean ok = gameState.applyAction(action);
         if (!ok) {
-            // Reject silently — could send a NACK to just the actor.
             return;
         }
-        // Notify all clients of the new state.
         broadcast(new Message(Message.Type.GAME_STATE_UPDATE,
                 action.toString(), gameState), null);
-        // And refresh the host's own view.
         if (serverBoardFrame != null) {
             SwingUtilities.invokeLater(() -> {
                 serverBoardFrame.updateGameState(gameState);

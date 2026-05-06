@@ -114,7 +114,6 @@ public class GameBoardFrame extends JFrame {
 
         panel.add(info, BorderLayout.WEST);
 
-        // Opponent hand: just card backs.
         opponentHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
         opponentHandPanel.setOpaque(false);
         for (int i = 0; i < 5; i++) {
@@ -171,7 +170,6 @@ public class GameBoardFrame extends JFrame {
         tradeRowPanel.setOpaque(false);
         centerArea.add(tradeRowPanel, BorderLayout.CENTER);
 
-        // Explorer pile (always available)
         JPanel explorerDeckPanel = createExplorerDisplay();
         explorerDeckPanel.setPreferredSize(new Dimension(160, 200));
         centerArea.add(explorerDeckPanel, BorderLayout.EAST);
@@ -226,7 +224,6 @@ public class GameBoardFrame extends JFrame {
         wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.X_AXIS));
         wrapper.setOpaque(false);
 
-        // Deck pile
         JPanel deckPile = new JPanel(new BorderLayout(0, 5));
         deckPile.setOpaque(false);
         deckPile.setBorder(BorderFactory.createLineBorder(color, 2));
@@ -240,9 +237,7 @@ public class GameBoardFrame extends JFrame {
 
         JLabel deckCard = CardComponentFactory.createImageLabel(CARD_BACK, 70, 110, false);
         deckCard.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        // Both decks are clickable: clicking your own opens "all your cards",
-        // clicking the opponent's just shows the count (but allow viewing too
-        // is not standard Star Realms — leave it as a no-op preview of count).
+
         if (isCurrentPlayer) {
             deckCard.addMouseListener(new MouseAdapter() {
                 @Override
@@ -257,7 +252,6 @@ public class GameBoardFrame extends JFrame {
         deckCount.setFont(new Font("Arial", Font.BOLD, 14));
         deckPile.add(deckCount, BorderLayout.SOUTH);
 
-        // Discard pile
         JPanel discardPile = new JPanel(new BorderLayout(0, 5));
         discardPile.setOpaque(false);
         discardPile.setBorder(BorderFactory.createLineBorder(color.darker(), 2));
@@ -444,7 +438,6 @@ public class GameBoardFrame extends JFrame {
         return chatPanel;
     }
 
-    // ----------- chat & networking hooks -----------
 
     private void onSendMessage(ActionEvent e) {
         String message = chatInput.getText().trim();
@@ -480,7 +473,6 @@ public class GameBoardFrame extends JFrame {
         if (onActionListener != null) onActionListener.accept(a);
     }
 
-    // ----------- VIEW: render GameState -----------
 
     public void updateGameState(GameState newGameState) {
         this.gameState = newGameState;
@@ -587,7 +579,6 @@ public class GameBoardFrame extends JFrame {
         activePlayerLabel.setText(opponentIsActive ? "(ACTIVE)" : "");
         activePlayerLabel.repaint();
 
-        // Action buttons enabled only on the player's own turn.
         boolean myTurn = canAct();
         if (playAllButton != null) playAllButton.setEnabled(myTurn);
         if (endTurnButton != null) endTurnButton.setEnabled(myTurn);
@@ -600,7 +591,6 @@ public class GameBoardFrame extends JFrame {
 
     private void showOwnDeck() {
         if (gameState == null) return;
-        // Star Realms: deck order is hidden — show all owned cards instead.
         List<Card> all = gameState.getAllPlayerCards(username);
         CardComponentFactory.showCardListDialog(this, "Your Cards", all);
     }
@@ -610,7 +600,6 @@ public class GameBoardFrame extends JFrame {
                 gameState.getPlayerDiscard(username));
     }
 
-    // legacy setters kept for backward compat with Client.java
     public void setPlayerAuthority(int authority) {
         if (playerAuthorityValueLabel != null) playerAuthorityValueLabel.setText(String.valueOf(authority));
     }

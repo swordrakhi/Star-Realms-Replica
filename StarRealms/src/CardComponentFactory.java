@@ -8,20 +8,8 @@ import java.util.Map;
 import javax.swing.*;
 import javax.swing.border.LineBorder;
 
-/**
- * Shared helpers for building card UI components used by both GameBoardFrame
- * and ServerBoardFrame.
- *
- * Two main pieces:
- *  - createCardComponent(): a JLabel with the card art at base size that
- *    pops up a larger floating preview on hover. The popup uses a JWindow
- *    so the zoomed card always floats above other components, regardless
- *    of layout manager.
- *  - simple image cache so the same card art isn't re-decoded constantly.
- */
-public class CardComponentFactory {
 
-    // Cache scaled icons keyed on path|w|h to avoid reloading.
+public class CardComponentFactory {
     private static final Map<String, ImageIcon> ICON_CACHE = new HashMap<>();
     private static final ImageIcon MISSING = null;
 
@@ -43,12 +31,6 @@ public class CardComponentFactory {
             return MISSING;
         }
     }
-
-    /**
-     * Create a card-shaped JLabel. If the image at cardPath cannot be loaded,
-     * the label falls back to a simple colored placeholder showing the card
-     * name. Hovering shows a larger zoomed preview floating above everything.
-     */
     public static JLabel createCardComponent(Card card, int width, int height,
                                              boolean enableHoverZoom) {
         String path = card != null ? card.getImagePath() : null;
@@ -76,8 +58,6 @@ public class CardComponentFactory {
         }
         return comp;
     }
-
-    /** Convenience overload taking a path directly (used for card backs etc). */
     public static JLabel createImageLabel(String cardPath, int width, int height,
                                           boolean enableHoverZoom) {
         JLabel comp = new JLabel();
@@ -98,12 +78,6 @@ public class CardComponentFactory {
         }
         return comp;
     }
-
-    /**
-     * Make the component grow into a floating zoom preview when hovered.
-     * Uses a JWindow so the zoomed image renders on top of everything,
-     * unaffected by parent layout managers.
-     */
     public static void attachHoverZoom(JComponent comp, String imagePath, String fallbackLabel) {
         final int zoomW = 280;
         final int zoomH = 440;
@@ -162,11 +136,6 @@ public class CardComponentFactory {
             }
         });
     }
-
-    /**
-     * Show a modal dialog listing every card in `cards`, used when a player
-     * clicks on their deck pile to inspect what's in it.
-     */
     public static void showCardListDialog(Window parent, String title, java.util.List<Card> cards) {
         JDialog dialog = new JDialog(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setSize(900, 700);

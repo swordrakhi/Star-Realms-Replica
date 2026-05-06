@@ -15,11 +15,6 @@ public class CardClassifier implements Serializable {
     }
     private static final Map<String, CardData> cardClassifications = new HashMap<>();
 
-    static {
-        // Initialize with default classifications
-        // Example: registerCard("Scout", Card.CardType.SHIP, "Star Alliance");
-    }
-
     public static void registerCard(String cardName, Card.CardType type, Faction faction) {
         cardClassifications.put(cardName, new CardData(type, faction));
     }
