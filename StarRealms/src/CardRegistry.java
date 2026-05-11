@@ -1,7 +1,15 @@
 
 public class CardRegistry {
 
+    private static boolean initialized = false;
+
     public static void initializeAll() {
+        // Registration appends to static maps in CardAbilityMapper and others,
+        // so running it twice would double every ability. Guard against that —
+        // a new GameState in the same JVM (or a smoke test that pre-warms the
+        // registry) must not cause a second registration.
+        if (initialized) return;
+        initialized = true;
         registerCardClassifications();
         registerCardAbilities();
         registerCardCosts();
@@ -51,7 +59,6 @@ public class CardRegistry {
         CardClassifier.registerCard("Junkyard", Card.CardType.OUTPOST, Faction.MACHINE);
         CardClassifier.registerCard("Space Station", Card.CardType.OUTPOST, Faction.STAR_EMPIRE);
         CardClassifier.registerCard("Recycling Station", Card.CardType.OUTPOST, Faction.STAR_EMPIRE);
-        CardClassifier.registerCard("Barter Ship", Card.CardType.SHIP, Faction.TRADE_FEDERATION);
         CardClassifier.registerCard("Port of Call", Card.CardType.OUTPOST, Faction.TRADE_FEDERATION);
     }
     private static void registerCardAbilities() {
@@ -428,16 +435,6 @@ public class CardRegistry {
         CardAbilityMapper.addAbility("Recycling Station", orr);
         CardAbilityMapper.addAbility("Recycling Station", new Ability(AbilityEffect.HEALTH, 4, "Base health"));
 
-// Barter Ship
-        main = new Ability(AbilityType.MAIN, "Main");
-        main.addEffect(AbilityEffect.TRADE, 2);
-        CardAbilityMapper.addAbility("Barter Ship", main);
-        ally = new Ability(AbilityType.ALLY, "Ally");
-        ally.addEffect(AbilityEffect.DAMAGE, 2);
-        CardAbilityMapper.addAbility("Barter Ship", ally);
-        scrap = new Ability(AbilityType.SCRAP, "Scrap");
-        scrap.addEffect(AbilityEffect.AUTHORITY, 5);
-        CardAbilityMapper.addAbility("Barter Ship", scrap);
 
 // Port of Call
         main = new Ability(AbilityType.MAIN, "Main");
@@ -491,7 +488,6 @@ public class CardRegistry {
         CardCostMapper.registerCost("Junkyard", 6);
         CardCostMapper.registerCost("Space Station", 4);
         CardCostMapper.registerCost("Recycling Station", 4);
-        CardCostMapper.registerCost("Barter Ship", 4);
         CardCostMapper.registerCost("Port of Call", 6);
 
 

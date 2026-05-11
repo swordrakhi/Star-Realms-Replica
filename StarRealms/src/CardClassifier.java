@@ -24,6 +24,11 @@ public class CardClassifier implements Serializable {
         return (data != null) ? data.type : Card.CardType.SHIP;
     }
 
+    public static Faction getCardFaction(String cardName) {
+        CardData data = cardClassifications.get(cardName);
+        return (data != null) ? data.faction : null;
+    }
+
     public static boolean isShip(String cardName) {
         return getCardType(cardName) == Card.CardType.SHIP;
     }

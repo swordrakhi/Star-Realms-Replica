@@ -95,6 +95,15 @@ public class CardComponentFactory {
                 hidePopup();
             }
 
+            @Override
+            public void mousePressed(MouseEvent e) {
+                // Hide the zoom popup immediately on click, before the component
+                // may be removed from the panel (e.g. buying a trade row card
+                // triggers updateTradeRow() which calls removeAll(), orphaning
+                // the popup window so mouseExited never fires on the old component).
+                hidePopup();
+            }
+
             private void showPopup(JComponent anchor) {
                 if (popup != null) return;
                 Window owner = SwingUtilities.getWindowAncestor(anchor);

@@ -8,7 +8,11 @@ public class GameAction implements Serializable {
         PLAY_CARD,
         PLAY_ALL,
         BUY_CARD,
-        END_TURN
+        END_TURN,
+        // Attack an opponent base or outpost (cardName = base/outpost name to target)
+        ATTACK_BASE,
+        // Attack the opponent player directly (no card target)
+        ATTACK_PLAYER
     }
 
     private final Type type;
@@ -38,6 +42,13 @@ public class GameAction implements Serializable {
 
     @Override
     public String toString() {
-        return type + " by " + playerName + (cardName != null ? " (" + cardName + ")" : "");
+        switch (type) {
+            case ATTACK_PLAYER:
+                return playerName + " attacks opponent";
+            case ATTACK_BASE:
+                return playerName + " attacks " + (cardName != null ? cardName : "base");
+            default:
+                return type + " by " + playerName + (cardName != null ? " (" + cardName + ")" : "");
+        }
     }
 }

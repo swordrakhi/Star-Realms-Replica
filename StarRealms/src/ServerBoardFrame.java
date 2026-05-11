@@ -44,11 +44,14 @@ public class ServerBoardFrame extends JFrame {
     private JPanel tradeRowPanel;
     private JPanel hostHandPanel;
     private JPanel opponentHandPanel;
+    private JPanel hostBasesPanel;
+    private JPanel opponentBasesPanel;
     private JLabel hostDeckCountLabel;
     private JLabel opponentDeckCountLabel;
     private JLabel hostDiscardCountLabel;
     private JLabel opponentDiscardCountLabel;
     private JLabel explorerCountLabel;
+    private JButton attackPlayerButton;
 
     public ServerBoardFrame(String hostUsername) {
         this.hostUsername = hostUsername;
@@ -96,7 +99,7 @@ public class ServerBoardFrame extends JFrame {
         JPanel panel = new JPanel(new BorderLayout(10, 5));
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createLineBorder(new Color(220, 50, 50), 2));
-        panel.setPreferredSize(new Dimension(0, 160));
+        panel.setPreferredSize(new Dimension(0, 260));
 
         JPanel info = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         info.setOpaque(false);
@@ -116,12 +119,30 @@ public class ServerBoardFrame extends JFrame {
 
         panel.add(info, BorderLayout.WEST);
 
+        JPanel rightSide = new JPanel();
+        rightSide.setLayout(new BoxLayout(rightSide, BoxLayout.Y_AXIS));
+        rightSide.setOpaque(false);
+
+        opponentBasesPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        opponentBasesPanel.setOpaque(false);
+        opponentBasesPanel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(new Color(180, 80, 80), 1),
+                "Opponent Bases (click to attack)",
+                javax.swing.border.TitledBorder.LEFT,
+                javax.swing.border.TitledBorder.TOP,
+                new Font("Arial", Font.PLAIN, 11),
+                new Color(220, 120, 120)));
+        opponentBasesPanel.setPreferredSize(new Dimension(0, 100));
+        rightSide.add(opponentBasesPanel);
+
         opponentHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
         opponentHandPanel.setOpaque(false);
         for (int i = 0; i < 5; i++) {
             opponentHandPanel.add(CardComponentFactory.createImageLabel(CARD_BACK, 70, 110, false));
         }
-        panel.add(opponentHandPanel, BorderLayout.CENTER);
+        rightSide.add(opponentHandPanel);
+
+        panel.add(rightSide, BorderLayout.CENTER);
         return panel;
     }
 
@@ -300,7 +321,7 @@ public class ServerBoardFrame extends JFrame {
         JPanel panel = new JPanel(new BorderLayout(10, 5));
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createLineBorder(new Color(100, 200, 255), 2));
-        panel.setPreferredSize(new Dimension(0, 180));
+        panel.setPreferredSize(new Dimension(0, 280));
 
         JPanel info = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         info.setOpaque(false);
@@ -321,9 +342,27 @@ public class ServerBoardFrame extends JFrame {
 
         panel.add(info, BorderLayout.WEST);
 
+        JPanel rightSide = new JPanel();
+        rightSide.setLayout(new BoxLayout(rightSide, BoxLayout.Y_AXIS));
+        rightSide.setOpaque(false);
+
+        hostBasesPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        hostBasesPanel.setOpaque(false);
+        hostBasesPanel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(new Color(80, 160, 220), 1),
+                "Your Bases (stay between turns)",
+                javax.swing.border.TitledBorder.LEFT,
+                javax.swing.border.TitledBorder.TOP,
+                new Font("Arial", Font.PLAIN, 11),
+                new Color(120, 200, 240)));
+        hostBasesPanel.setPreferredSize(new Dimension(0, 100));
+        rightSide.add(hostBasesPanel);
+
         hostHandPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
         hostHandPanel.setOpaque(false);
-        panel.add(hostHandPanel, BorderLayout.CENTER);
+        rightSide.add(hostHandPanel);
+
+        panel.add(rightSide, BorderLayout.CENTER);
         return panel;
     }
 
@@ -363,6 +402,26 @@ public class ServerBoardFrame extends JFrame {
             if (canAct()) sendAction(new GameAction(GameAction.Type.PLAY_ALL, hostUsername));
         });
         infoPanel.add(playAllButton);
+
+        infoPanel.add(Box.createVerticalStrut(8));
+
+        attackPlayerButton = new JButton("ATTACK OPPONENT");
+        attackPlayerButton.setFont(new Font("Arial", Font.BOLD, 14));
+        attackPlayerButton.setBackground(new Color(180, 60, 30));
+        attackPlayerButton.setForeground(Color.WHITE);
+        attackPlayerButton.setBorder(new LineBorder(Color.GRAY, 2));
+        attackPlayerButton.setMaximumSize(new Dimension(250, 40));
+        attackPlayerButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        attackPlayerButton.setToolTipText(
+                "Spend ALL current damage on the opponent. Outposts must be destroyed first.");
+        attackPlayerButton.addActionListener(e -> {
+            if (canAct() && gameState != null
+                    && !gameState.opponentHasOutposts(hostUsername)
+                    && gameState.getCurrentDamage() > 0) {
+                sendAction(new GameAction(GameAction.Type.ATTACK_PLAYER, hostUsername));
+            }
+        });
+        infoPanel.add(attackPlayerButton);
 
         infoPanel.add(Box.createVerticalStrut(8));
 
@@ -477,10 +536,14 @@ public class ServerBoardFrame extends JFrame {
             updateTradeRow();
             updateHostHand();
             updateOpponentHand();
+            updateHostBases();
+            updateOpponentBases();
             updateDeckCounts();
             updateAuthorityAndPools();
             updateActivePlayerIndicator();
             updateTurnIndicator();
+            updateAttackButton();
+            maybeShowGameOver();
         });
     }
 
@@ -532,6 +595,127 @@ public class ServerBoardFrame extends JFrame {
         }
         opponentHandPanel.revalidate();
         opponentHandPanel.repaint();
+    }
+
+    private void updateOpponentBases() {
+        if (opponentBasesPanel == null || gameState == null) return;
+        opponentBasesPanel.removeAll();
+        String oppName = oppName();
+        List<Card> bases = gameState.getPlayerBases(oppName);
+        boolean oppHasOutposts = gameState.opponentHasOutposts(hostUsername);
+
+        for (Card base : bases) {
+            int hp = gameState.getBaseHealth(base);
+            boolean isOutpost = base.getCardType() == Card.CardType.OUTPOST;
+            boolean isTargetable = canAct()
+                    && gameState.getCurrentDamage() >= hp
+                    && (isOutpost || !oppHasOutposts);
+
+            JLabel comp = CardComponentFactory.createCardComponent(base, 90, 130, true);
+            comp.setBorder(BorderFactory.createLineBorder(
+                    isOutpost ? new Color(255, 200, 60) : new Color(200, 80, 80),
+                    isTargetable ? 3 : 1));
+            String tip;
+            if (!canAct()) {
+                tip = "Not your turn";
+            } else if (gameState.getCurrentDamage() < hp) {
+                tip = "Need " + hp + " damage (you have " + gameState.getCurrentDamage() + ")";
+            } else if (oppHasOutposts && !isOutpost) {
+                tip = "Outposts must be destroyed first";
+            } else {
+                tip = "Click to destroy (costs " + hp + " damage)";
+            }
+            comp.setToolTipText("<html><b>" + base.getName() + "</b>"
+                    + (isOutpost ? " — Outpost" : " — Base")
+                    + "<br>HP: " + hp + "<br>" + tip + "</html>");
+            comp.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            final String name = base.getName();
+            comp.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    if (!canAct()) return;
+                    if (gameState.getCurrentDamage() < hp) {
+                        JOptionPane.showMessageDialog(ServerBoardFrame.this,
+                                "Not enough damage. Need " + hp + ", have "
+                                        + gameState.getCurrentDamage() + ".",
+                                "Cannot attack", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                    if (oppHasOutposts && !isOutpost) {
+                        JOptionPane.showMessageDialog(ServerBoardFrame.this,
+                                "You must destroy all of " + oppName
+                                        + "'s outposts first.",
+                                "Cannot attack base", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                    sendAction(new GameAction(GameAction.Type.ATTACK_BASE, hostUsername, name));
+                }
+            });
+            opponentBasesPanel.add(comp);
+        }
+        if (bases.isEmpty()) {
+            JLabel empty = new JLabel("(no bases)");
+            empty.setForeground(new Color(140, 140, 160));
+            empty.setFont(new Font("Arial", Font.ITALIC, 11));
+            opponentBasesPanel.add(empty);
+        }
+        opponentBasesPanel.revalidate();
+        opponentBasesPanel.repaint();
+    }
+
+    private void updateHostBases() {
+        if (hostBasesPanel == null || gameState == null) return;
+        hostBasesPanel.removeAll();
+        List<Card> bases = gameState.getPlayerBases(hostUsername);
+        for (Card base : bases) {
+            int hp = gameState.getBaseHealth(base);
+            boolean isOutpost = base.getCardType() == Card.CardType.OUTPOST;
+            JLabel comp = CardComponentFactory.createCardComponent(base, 90, 130, true);
+            comp.setBorder(BorderFactory.createLineBorder(
+                    isOutpost ? new Color(255, 200, 60) : new Color(80, 180, 240), 2));
+            comp.setToolTipText("<html><b>" + base.getName() + "</b>"
+                    + (isOutpost ? " — Outpost" : " — Base")
+                    + "<br>HP: " + hp + "</html>");
+            hostBasesPanel.add(comp);
+        }
+        if (bases.isEmpty()) {
+            JLabel empty = new JLabel("(no bases)");
+            empty.setForeground(new Color(140, 140, 160));
+            empty.setFont(new Font("Arial", Font.ITALIC, 11));
+            hostBasesPanel.add(empty);
+        }
+        hostBasesPanel.revalidate();
+        hostBasesPanel.repaint();
+    }
+
+    private void updateAttackButton() {
+        if (attackPlayerButton == null || gameState == null) return;
+        boolean canAttackPlayer = canAct()
+                && !gameState.opponentHasOutposts(hostUsername)
+                && gameState.getCurrentDamage() > 0;
+        attackPlayerButton.setEnabled(canAttackPlayer);
+        if (!canAct()) {
+            attackPlayerButton.setToolTipText("Not your turn");
+        } else if (gameState.opponentHasOutposts(hostUsername)) {
+            attackPlayerButton.setToolTipText("Destroy opponent's outposts first");
+        } else if (gameState.getCurrentDamage() <= 0) {
+            attackPlayerButton.setToolTipText("No damage to spend");
+        } else {
+            attackPlayerButton.setToolTipText("Spend all " + gameState.getCurrentDamage()
+                    + " damage on the opponent");
+        }
+    }
+
+    private boolean gameOverShown = false;
+    private void maybeShowGameOver() {
+        if (gameState == null || !gameState.isGameOver() || gameOverShown) return;
+        gameOverShown = true;
+        String winner = gameState.getWinner();
+        String msg = (winner != null && winner.equals(hostUsername))
+                ? "YOU WIN!\n\nYou reduced " + oppName() + "'s authority to 0."
+                : (winner != null ? winner + " wins.\n\nYour authority hit 0." : "Game over.");
+        JOptionPane.showMessageDialog(this, msg, "Game Over",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private String oppName() {
